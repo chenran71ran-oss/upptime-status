@@ -1,31 +1,114 @@
-# Change these first
-owner: upptime # Your GitHub organization or username, where this repository lives
-repo: upptime # The name of this repository
+owner: chenran71ran-oss
+repo: upptime-status
+
+skipDescriptionUpdate: true
+skipTopicsUpdate: true
+skipHomepageUpdate: true
+skipDeleteIssues: true
 
 sites:
-  - name: Google
-    url: https://www.google.com
-  - name: Wikipedia
-    url: https://en.wikipedia.org
-  - name: Hacker News
-    url: https://news.ycombinator.com
-  - name: Secret Site
-    url: $SECRET_SITE
+  - name: Home Lab
+    slug: home-lab
+    url: https://home.chenran71ran.cc/
+    expectedStatusCodes: [200, 302]
+    maxRedirects: 0
+  - name: Paperless 文献库
+    slug: paperless
+    url: https://paperless.chenran71ran.cc/api/health
+    expectedStatusCodes: [200]
+    maxRedirects: 0
+  - name: AI Leader 博客
+    slug: ai-leader
+    url: https://aileader.chenran71ran.cc/
+    expectedStatusCodes: [200, 302]
+    maxRedirects: 0
+  - name: Cloud Mail 邮箱
+    slug: cloud-mail
+    url: https://mail.chenran71ran.cc/api/setting/websiteConfig
+    expectedStatusCodes: [200]
+    maxRedirects: 0
+  - name: Emby 影音
+    slug: emby
+    url: https://emby.chenran71ran.cc/
+    expectedStatusCodes: [200]
+    maxRedirects: 0
+  - name: GitHub Radar
+    slug: github-radar
+    url: https://radar.chenran71ran.cc/
+    expectedStatusCodes: [200, 401]
+    maxRedirects: 0
 
 status-website:
-  # Add your custom domain name, or remove the `cname` line if you don't have a domain
-  # Uncomment the `baseUrl` line if you don't have a custom domain and add your repo name there
-  cname: demo.upptime.js.org
-  # baseUrl: /your-repo-name
-  logoUrl: https://raw.githubusercontent.com/upptime/upptime.js.org/master/static/img/icon.svg
-  name: Upptime
-  introTitle: "**Upptime** is the open-source uptime monitor and status page, powered entirely by GitHub."
-  introMessage: This is a sample status page which uses **real-time** data from our [GitHub repository](https://github.com/upptime/upptime). No server required — just GitHub Actions, Issues, and Pages. [**Get your own for free**](https://github.com/upptime/upptime)
+  cname: status.chenran71ran.cc
+  logoUrl: /upptime-icon.svg
+  name: 服务状态
+  introTitle: 服务运行概览
+  introMessage: 查看各项服务的可用率、响应时间和故障记录。检测以服务入口或健康检查接口的响应为准，不涵盖登录后的功能。
   navbar:
-    - title: Status
+    - title: 状态总览
       href: /
-    - title: GitHub
-      href: https://github.com/$OWNER/$REPO
+    - title: 事件记录
+      href: https://github.com/$OWNER/$REPO/issues
 
-# Upptime also supports notifications, assigning issues, and more
-# See https://upptime.js.org/docs/configuration
+i18n:
+  activeIncidents: 当前故障
+  allSystemsOperational: 所有服务运行正常
+  incidentReport: "查看故障 #$NUMBER 的报告 →"
+  activeIncidentSummary: "$DATE 开始，共 $POSTS 条更新"
+  incidentTitle: "故障 #$NUMBER 详情"
+  incidentDetails: 故障详情
+  incidentFixed: 已修复
+  incidentOngoing: 处理中
+  incidentOpenedAt: 开始时间
+  incidentClosedAt: 结束时间
+  incidentViewOnGitHub: 在 GitHub 上查看并订阅
+  incidentCommentSummary: "$AUTHOR 发布于 $DATE"
+  incidentBack: ← 返回事件列表
+  pastIncidents: 历史故障
+  pastIncidentsResolved: "已解决，持续 $MINUTES 分钟，共 $POSTS 条更新"
+  liveStatus: 实时状态
+  overallUptime: "总可用率：$UPTIME"
+  overallUptimeTitle: 总可用率
+  averageResponseTime: "平均响应时间：$TIME 毫秒"
+  averageResponseTimeTitle: 平均响应时间
+  sevelDayResponseTime: 近 7 天响应时间
+  responseTimeMs: 响应时间（毫秒）
+  up: 正常
+  down: 中断
+  degraded: 性能下降
+  ms: 毫秒
+  loading: 正在加载
+  navGitHub: 项目仓库
+  footer: "查看[监测数据]($REPO) · 由 [Upptime](https://upptime.js.org) 提供支持"
+  rateLimitExceededTitle: 请求次数已达上限
+  rateLimitExceededIntro: 本小时的请求次数已用完。请稍后重试，或使用 GitHub 个人访问令牌继续查看。
+  rateLimitExceededWhatDoesErrorMean: 为什么会出现此提示？
+  rateLimitExceededErrorMeaning: 本站通过 GitHub 接口获取最新状态。未登录时，同一 IP 地址每小时最多可发出 60 次请求。
+  rateLimitExceededErrorHowCanFix: 如何恢复访问？
+  rateLimitExceededErrorFix: 请等待请求额度恢复，通常不超过一小时。使用 GitHub 个人访问令牌后，通常每小时可发出 5000 次请求。
+  rateLimitExceededGeneratePAT: 了解如何生成个人访问令牌
+  rateLimitExceededHasSet: 已设置个人访问令牌。
+  rateLimitExceededRemoveToken: 移除令牌
+  rateLimitExceededGitHubPAT: GitHub 个人访问令牌
+  rateLimitExceededCopyPastePAT: 在此粘贴令牌
+  rateLimitExceededSaveToken: 保存令牌
+  errorTitle: 无法加载服务状态
+  errorIntro: 获取最新状态时出错。
+  errorText: 请稍后重试。
+  errorHome: 返回首页
+  pastScheduledMaintenance: 历史维护
+  scheduledMaintenance: 维护计划
+  scheduledMaintenanceSummaryStarted: "已于 $DATE 开始，预计持续 $DURATION 分钟"
+  scheduledMaintenanceSummaryStarts: "将于 $DATE 开始，预计持续 $DURATION 分钟"
+  startedAt: 开始时间
+  startsAt: 计划开始时间
+  duration: 持续时间
+  durationMin: "$DURATION 分钟"
+  incidentCompleted: 已完成
+  incidentScheduled: 已安排
+  duration24H: 24 小时
+  duration7D: 7 天
+  duration30D: 30 天
+  duration1Y: 1 年
+  durationAll: 全部
+  locale: zh-CN

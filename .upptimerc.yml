@@ -54,7 +54,7 @@ sites:
     maxRedirects: 0
 status-website:
   cname: status.chenran71ran.cc
-    logoUrl: https://raw.githubusercontent.com/chenran71ran-oss/upptime-status/master/assets/upptime-icon.svg
+  logoUrl: https://raw.githubusercontent.com/chenran71ran-oss/upptime-status/master/assets/upptime-icon.svg
   name: 服务状态
   introTitle: 服务运行概览
   introMessage: 查看各项服务的可用率、响应时间和故障记录。检测以服务入口或健康检查接口的响应为准，不涵盖登录后的功能。

@@ -1,4 +1,4 @@
-import { DAY, SLOT, buildPeriods, type Totals } from "../../shared/periods.ts";
+import { DAY, HOUR, SLOT, buildPeriods, cachedIso, type Totals } from "../../shared/periods.ts";
 import type { HeartbeatSample, IncidentV2, StatusResponseV2, StatusServiceV2 } from "../../shared/contracts.ts";
 import { getServicePresentationMeta } from "../../shared/services.ts";
 import config from "./targets.json";
@@ -9,8 +9,12 @@ type State = { slug: string; first_slot: number; last_slot: number };
 type EventRow = { id: number; slug: string; opened: number; closed: number | null };
 type Point = { slug: string; slot: number; checked: number; status: HeartbeatSample["status"];
   code: number | null; ms: number | null; error: string | null };
+type ProbeResult = { code: number | null; ms: number | null; error: string | null; ok: boolean; colo: string | null };
 
-async function probe(target: Target) {
+const MAX_CONCURRENCY = 5;
+const RETRY_DELAY_MS = 1500;
+
+async function probe(target: Target): Promise<ProbeResult> {
   const started = Date.now();
   try {
     const response = await fetch(target.monitorUrl, {
@@ -18,35 +22,82 @@ async function probe(target: Target) {
     });
     const ms = Date.now() - started;
     const code = response.status;
+    const ray = response.headers.get("cf-ray");
+    const colo = ray ? ray.split("-")[1] ?? null : null;
     await response.body?.cancel();
-    return { code, ms, error: null, ok: target.expectedStatusCodes.includes(code) };
+    return { code, ms, error: null, ok: target.expectedStatusCodes.includes(code), colo };
   } catch (error) {
-    return { code: null, ms: null, error: error instanceof Error ? error.name : "NetworkError", ok: false };
+    return {
+      code: null, ms: null,
+      error: error instanceof Error ? error.name : "NetworkError",
+      ok: false, colo: null,
+    };
   }
 }
 
-async function check(target: Target) {
-  const first = await probe(target);
-  if (!first.ok) await new Promise(resolve => setTimeout(resolve, 1500));
-  const retry = first.ok ? null : await probe(target);
-  return {
-    slug: target.slug, checked: Date.now(), code: first.code, ms: first.ms, error: first.error,
-    status: first.ok ? "up" : retry?.ok ? "degraded" : "down",
-    retryCode: retry?.code, retryMs: retry?.ms, retryError: retry?.error,
-  };
+async function mapBounded<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  if (!items.length) return [];
+  const results = new Array<R>(items.length);
+  let nextIndex = 0;
+  const workerCount = Math.min(limit, items.length);
+  await Promise.all(
+    Array.from({ length: workerCount }, async () => {
+      while (nextIndex < items.length) {
+        const idx = nextIndex++;
+        results[idx] = await fn(items[idx]);
+      }
+    }),
+  );
+  return results;
 }
 
-export function sample(row: Point): HeartbeatSample {
+async function checkAll(targets: Target[]) {
+  if (!targets.length) return { rows: [], colos: [] as string[] };
+
+  // Phase 1: fast bounded-concurrency initial probe across all targets (no chunk head-of-line blocking)
+  const initial = await mapBounded(targets, MAX_CONCURRENCY, async target => ({
+    target,
+    first: await probe(target),
+  }));
+
+  // Phase 2: single shared confirmation delay + bounded-concurrency retry only for Phase-1 failures
+  const failedItems = initial.filter(item => !item.first.ok);
+  const retries = new Map<string, ProbeResult>();
+  if (failedItems.length) {
+    await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS));
+    const retried = await mapBounded(failedItems, MAX_CONCURRENCY, async item => ({
+      slug: item.target.slug,
+      result: await probe(item.target),
+    }));
+    for (const r of retried) retries.set(r.slug, r.result);
+  }
+
+  const colos = new Set<string>();
+  const rows = initial.map(({ target, first }) => {
+    if (first.colo) colos.add(first.colo);
+    const retry = first.ok ? null : retries.get(target.slug) ?? null;
+    if (retry?.colo) colos.add(retry.colo);
+    return {
+      slug: target.slug, checked: Date.now(), code: first.code, ms: first.ms, error: first.error,
+      status: first.ok ? "up" : retry?.ok ? "degraded" : "down",
+      retryCode: retry?.code ?? null, retryMs: retry?.ms ?? null, retryError: retry?.error ?? null,
+    };
+  });
+  return { rows, colos: [...colos] };
+}
+
+export function sample(row: Point, isoCache?: Map<number, string>): HeartbeatSample {
   return {
-    id: row.slug + "-" + row.slot, checkedAt: new Date(row.checked).toISOString(),
+    id: row.slug + "-" + row.slot,
+    checkedAt: isoCache ? cachedIso(row.checked, isoCache) : new Date(row.checked).toISOString(),
     status: row.status, code: row.code, latencyMs: row.ms, errorType: row.error,
   };
 }
 
-function incident(row: EventRow): IncidentV2 {
+function incident(row: EventRow, isoCache: Map<number, string>): IncidentV2 {
   const target = config.targets.find(t => t.slug === row.slug);
-  const createdAt = new Date(row.opened).toISOString();
-  const closedAt = row.closed === null ? null : new Date(row.closed).toISOString();
+  const createdAt = cachedIso(row.opened, isoCache);
+  const closedAt = row.closed === null ? null : cachedIso(row.closed, isoCache);
   return {
     number: -row.id, affectedSlugs: [row.slug], title: (target?.name ?? row.slug) + " 服务中断",
     state: closedAt ? "closed" : "open", createdAt, closedAt, updatedAt: closedAt ?? createdAt,
@@ -70,16 +121,31 @@ const seedHistory = `
   FROM json_each(?1) WHERE value->>'at' < ?2
 `;
 
-export async function collect(db: D1Database, scheduledTime: number) {
+const closedHistoricalIncidents = (config.incidents as IncidentV2[]).filter(i => i.state === "closed");
+
+export async function collect(
+  db: D1Database,
+  scheduledTime: number,
+  onSnapshot?: (slot: number, payload: string, parsed: StatusResponseV2) => void,
+) {
+  const startedAt = Date.now();
   const slot = Math.floor(scheduledTime / SLOT) * SLOT;
-  const states = await db.prepare("SELECT * FROM service_state").all<State>();
-  const previous = new Map(states.results.map(s => [s.slug, s]));
+  const [states, existingSnap] = await db.batch([
+    db.prepare("SELECT * FROM service_state"),
+    db.prepare("SELECT slot FROM snapshots WHERE id=1"),
+  ]);
+  const stateRows = states.results as State[];
+  const previous = new Map(stateRows.map(s => [s.slug, s]));
   const due = config.targets.filter(t => (previous.get(t.slug)?.last_slot ?? -1) < slot);
-  const rows = [];
-  // Leave headroom for D1; each fetch has its own deadline.
-  for (let i = 0; i < due.length; i += 5) {
-    rows.push(...await Promise.all(due.slice(i, i + 5).map(check)));
+  const snapSlot = (existingSnap.results[0] as { slot: number } | undefined)?.slot ?? -1;
+
+  // Duplicate scheduled trigger for an already-published slot: skip all probing, reads, and rebuilds.
+  if (!due.length && snapSlot >= slot) {
+    console.log({ event: "snapshot", slot, sampled: 0, skipped: true });
+    return;
   }
+
+  const { rows, colos } = await checkAll(due);
 
   const writes = [];
   const added = new Set(due.filter(t => !previous.has(t.slug)).map(t => t.slug));
@@ -88,9 +154,12 @@ export async function collect(db: D1Database, scheduledTime: number) {
     writes.push(db.prepare(seedHistory).bind(JSON.stringify(history), slot - slot % DAY));
   }
   if (rows.length) writes.push(db.prepare(insertChecks).bind(slot, JSON.stringify(rows)));
-  writes.push(db.prepare("DELETE FROM checks WHERE slot<=?").bind(slot - 30 * DAY));
-  writes.push(db.prepare("DELETE FROM rollups WHERE unit='hour' AND at<?").bind(slot - 90 * DAY));
-  await db.batch(writes);
+  // Prune expired retention windows once per hour instead of every 5-minute cycle.
+  if (slot % HOUR === 0) {
+    writes.push(db.prepare("DELETE FROM checks WHERE slot<=?").bind(slot - 30 * DAY));
+    writes.push(db.prepare("DELETE FROM rollups WHERE unit='hour' AND at<?").bind(slot - 90 * DAY));
+  }
+  if (writes.length) await db.batch(writes);
 
   // One consistent DB read. Re-running after a failed snapshot write repairs it without re-probing.
   const result = await db.batch([
@@ -99,41 +168,76 @@ export async function collect(db: D1Database, scheduledTime: number) {
     db.prepare("SELECT * FROM rollups WHERE unit='day' ORDER BY at"),
     db.prepare("SELECT * FROM incidents ORDER BY closed IS NOT NULL, opened DESC LIMIT 50"),
     ...config.targets.map(t =>
-      db.prepare("SELECT * FROM checks WHERE slug=? ORDER BY slot DESC LIMIT 36").bind(t.slug)),
+      db.prepare("SELECT slug,slot,checked,code,ms,error,status FROM checks WHERE slug=? ORDER BY slot DESC LIMIT 36")
+        .bind(t.slug)),
   ]);
   const state = result[0].results as State[];
   if (state.some(s => s.last_slot > slot)) return;
-  const hourly = result[1].results as Rollup[];
-  const daily = result[2].results as Rollup[];
+
+  const stateBySlug = new Map(state.map(s => [s.slug, s]));
+  const hourlyBySlug = new Map<string, Rollup[]>();
+  for (const row of result[1].results as Rollup[]) {
+    let list = hourlyBySlug.get(row.slug);
+    if (!list) {
+      list = [];
+      hourlyBySlug.set(row.slug, list);
+    }
+    list.push(row);
+  }
+  const dailyBySlug = new Map<string, Rollup[]>();
+  for (const row of result[2].results as Rollup[]) {
+    let list = dailyBySlug.get(row.slug);
+    if (!list) {
+      list = [];
+      dailyBySlug.set(row.slug, list);
+    }
+    list.push(row);
+  }
   const events = result[3].results as EventRow[];
+  const openIncidentSlugs = new Set(events.filter(e => e.closed === null).map(e => e.slug));
+  const isoCache = new Map<number, string>();
+
+  let latestCheckMs = 0;
+  let latestCheckIso: string | null = null;
   const services = config.targets.map((target, i): StatusServiceV2 => {
     const { slug } = target;
-    const liveStart = state.find(s => s.slug === slug)!.first_slot;
-    const days = daily.filter(row => row.slug === slug);
-    const hours = hourly.filter(row => row.slug === slug);
+    const liveStart = stateBySlug.get(slug)!.first_slot;
+    const days = dailyBySlug.get(slug) ?? [];
+    const hours = hourlyBySlug.get(slug) ?? [];
     const first = Math.min(liveStart, days[0]?.at ?? liveStart);
-    const heartbeats = (result[4 + i].results as Point[]).map(sample);
+    const pointRows = result[4 + i].results as Point[];
+    const heartbeats = pointRows.map(r => sample(r, isoCache));
     const last = heartbeats[0];
+    const lastCheckedMs = pointRows[0].checked;
+    if (lastCheckedMs >= latestCheckMs) {
+      latestCheckMs = lastCheckedMs;
+      latestCheckIso = last.checkedAt;
+    }
     // Include the scheduled slot, but never label its unelapsed minutes as observed.
-    const end = Math.max(slot + 1, Math.min(slot + SLOT, Date.parse(last.checkedAt) + 1));
-    const status = events.some(e => e.slug === slug && e.closed === null) ? "down" : last.status;
+    const end = Math.max(slot + 1, Math.min(slot + SLOT, lastCheckedMs + 1));
+    const status = openIncidentSlugs.has(slug) ? "down" : last.status;
     return {
       ...target, ...getServicePresentationMeta(slug), status, heartbeats,
-      startTime: new Date(first).toISOString(),
+      startTime: cachedIso(first, isoCache),
       lastCheck: { checkedAt: last.checkedAt, latencyMs: last.latencyMs, code: last.code },
-      ...buildPeriods({ slug, first, liveStart, end, days, hours }),
+      ...buildPeriods({ slug, first, liveStart, end, days, hours, isoCache }),
     };
   });
+
   const snapshot: StatusResponseV2 = {
     schemaVersion: 2, source: "cloudflare-worker", intervalSeconds: SLOT / 1000,
     probeLabel: "Cloudflare", generatedAt: new Date().toISOString(),
-    lastCheckAt: services.map(s => s.lastCheck.checkedAt!).sort().at(-1)!,
+    lastCheckAt: latestCheckIso,
     services, site: config.site, repo: config.repo,
-    incidents: [...events.map(incident), ...(config.incidents as IncidentV2[]).filter(i => i.state === "closed")],
+    incidents: [...events.map(e => incident(e, isoCache)), ...closedHistoricalIncidents],
   };
+  const payload = JSON.stringify(snapshot);
   await db.prepare(`INSERT INTO snapshots VALUES (1,?,?)
     ON CONFLICT(id) DO UPDATE SET slot=excluded.slot, payload=excluded.payload
-    WHERE excluded.slot>=snapshots.slot`).bind(slot, JSON.stringify(snapshot)).run();
-  console.log({ event: "snapshot", slot, sampled: rows.length,
-    failed: rows.filter(r => r.status !== "up").map(r => r.slug) });
+    WHERE excluded.slot>=snapshots.slot`).bind(slot, payload).run();
+  onSnapshot?.(slot, payload, snapshot);
+  console.log({
+    event: "snapshot", slot, sampled: rows.length, wallMs: Date.now() - startedAt,
+    colos, failed: rows.filter(r => r.status !== "up").map(r => r.slug),
+  });
 }

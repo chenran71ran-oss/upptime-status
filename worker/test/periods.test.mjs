@@ -38,3 +38,21 @@ test("a new high-frequency service does not owe five-minute checks before cutove
   assert.equal(timelines.day[0].status, "unmonitored");
   assert.equal(timelines.day.at(-1).status, "up");
 });
+
+test("mixed historic daily and high-frequency live days stay equally weighted in 30d metrics", () => {
+  const liveStart = first + DAY + 12 * 3600000;
+  const isoCache = new Map();
+  const days = [
+    { at: first, n: 1, down: 0, degraded: 0, timed: 1, sum: 120, min: 120, max: 120, code: 200, downMinutes: 0 },
+    { at: first + DAY, n: 288, down: 0, degraded: 0, timed: 288, sum: 288 * 20, min: 10, max: 40, code: 200, downMinutes: 0 },
+  ];
+  const { metrics, timelines } = buildPeriods({
+    slug: "mixed", first, end: liveStart + 288 * 300_000, days, liveStart,
+    hours: [{ ...days[1], at: liveStart }], isoCache,
+  });
+  // Equal-day weight: (120 + 20) / 2 = 70 ms instead of (120 + 288*20)/289 = 20 ms
+  assert.equal(metrics.month.avgMs, 70);
+  assert.equal(metrics.month.uptimePct, 100);
+  assert.ok(isoCache.size > 0);
+  assert.ok(/^\d{4}-\d{2}-\d{2}T/.test(timelines.month[0].startAt));
+});

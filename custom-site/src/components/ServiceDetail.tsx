@@ -423,6 +423,16 @@ export function ServiceDetail({
   onClose,
 }: ServiceDetailProps) {
   const [range, setRange] = useState<PeriodKey>(initialPeriod);
+  const [syncedTarget, setSyncedTarget] = useState<{ slug: string | null; initialPeriod: PeriodKey }>(() => ({
+    slug: service?.slug ?? null,
+    initialPeriod,
+  }));
+  const currentSlug = service?.slug ?? null;
+  if (syncedTarget.slug !== currentSlug || syncedTarget.initialPeriod !== initialPeriod) {
+    setSyncedTarget({ slug: currentSlug, initialPeriod });
+    setRange(initialPeriod);
+  }
+
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(max-width: 680px)").matches
   );
@@ -433,10 +443,6 @@ export function ServiceDetail({
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
-
-  useEffect(() => {
-    if (service) setRange(initialPeriod);
-  }, [service?.slug, initialPeriod]);
 
   const detailQuery = useQuery({
     queryKey: ["service-detail", service?.slug, range, source],

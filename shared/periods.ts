@@ -3,10 +3,18 @@ import type { HeartbeatSample, PeriodKey, PeriodMetric, TimelineBucket } from ".
 export const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;
 export const SLOT = 300_000;
-const iso = (ms: number) => new Date(ms).toISOString();
 const floor = (t: number, unit: number) => Math.floor(t / unit) * unit;
 const percent = (n: number, total: number) =>
   total ? Math.round(10000 * n / total) / 100 : null;
+
+export function cachedIso(ms: number, cache: Map<number, string>): string {
+  let str = cache.get(ms);
+  if (str === undefined) {
+    str = new Date(ms).toISOString();
+    cache.set(ms, str);
+  }
+  return str;
+}
 
 export interface Totals {
   at: number;
@@ -72,10 +80,13 @@ interface PeriodInput {
   days: Totals[];
   hours?: Totals[];
   samples?: HeartbeatSample[];
+  isoCache?: Map<number, string>;
 }
 
 export function buildPeriods(input: PeriodInput) {
   const { slug, end, first, liveStart, days, hours, samples } = input;
+  const isoCache = input.isoCache ?? new Map<number, string>();
+  const iso = (ms: number) => cachedIso(ms, isoCache);
   const today = floor(end - 1, DAY);
   const firstDay = floor(first, DAY);
   const spanDays = Math.max(1, 1 + (today - firstDay) / DAY);
@@ -87,6 +98,12 @@ export function buildPeriods(input: PeriodInput) {
     const whole = empty(start);
     const dailyEnd = liveStart === undefined ? Infinity : floor(liveStart, DAY);
     const observations = Array<number>(count).fill(0);
+    const highFrequency = liveStart !== undefined && (key === "day" || key === "week");
+    // Equal-day balance when a daily-rollup period straddles historic 1/day checks and live 288/day checks.
+    const mixedGranularity = !highFrequency && liveStart !== undefined && firstDay < dailyEnd && start < dailyEnd && end > dailyEnd;
+    let dayLatencySum = 0, dayLatencyCount = 0;
+    let dayUptimeSum = 0, dayUptimeCount = 0;
+
     for (const row of source) {
       if (row.at < start || row.at >= end) continue;
       const index = Math.floor((row.at - start) / step);
@@ -95,10 +112,22 @@ export function buildPeriods(input: PeriodInput) {
       observations[index] += row.at < dailyEnd
         ? Math.min(row.n, 1) : row.n;
       add(whole, row);
+      if (mixedGranularity) {
+        if (row.timed > 0) {
+          dayLatencySum += row.sum / row.timed;
+          dayLatencyCount += 1;
+        }
+        if (row.at < dailyEnd && row.downMinutes > 0) {
+          dayUptimeSum += Math.max(0, 1440 - row.downMinutes) / 1440;
+          dayUptimeCount += 1;
+        } else if (row.n > 0) {
+          dayUptimeSum += (row.n - row.down) / row.n;
+          dayUptimeCount += 1;
+        }
+      }
     }
 
     let expected = 0, covered = 0;
-    const highFrequency = liveStart !== undefined && (key === "day" || key === "week");
     timelines[key] = bins.map((b, i) => {
       const until = Math.min(b.at + step, end);
       // Previous daily checks never count as missed five-minute checks.
@@ -113,10 +142,12 @@ export function buildPeriods(input: PeriodInput) {
       const status = b.downMinutes >= 60 || (b.n && b.down === b.n) ? "down"
         : b.down || b.degraded || b.downMinutes ? "degraded"
         : b.n ? "up" : planned ? "gap" : "unmonitored";
+      const startAt = iso(b.at);
+      const endAt = iso(until);
       return {
         id: slug + "-" + key + "-" + i,
-        label: iso(b.at).slice(0, 10), rangeLabel: iso(b.at) + "/" + iso(until),
-        startAt: iso(b.at), endAt: iso(until), status,
+        label: "", rangeLabel: "",
+        startAt, endAt, status,
         uptimePct: b.downMinutes && daily && !live
           ? percent(Math.max(0, daily * 1440 - b.downMinutes), daily * 1440)
           : percent(b.n - b.down, b.n),
@@ -130,9 +161,13 @@ export function buildPeriods(input: PeriodInput) {
       .flatMap(s => s.latencyMs === null ? [] : [s.latencyMs]).sort((a,b) => a - b);
     const percentile = (p: number) => times?.length ? times[Math.ceil(times.length * p) - 1] : null;
     metrics[key] = {
-      uptimePct: percent(whole.n - whole.down, whole.n),
+      uptimePct: mixedGranularity
+        ? (dayUptimeCount ? Math.round(10000 * dayUptimeSum / dayUptimeCount) / 100 : null)
+        : percent(whole.n - whole.down, whole.n),
       coveragePct: percent(covered, expected),
-      avgMs: whole.timed ? Math.round(whole.sum / whole.timed) : null,
+      avgMs: mixedGranularity
+        ? (dayLatencyCount ? Math.round(dayLatencySum / dayLatencyCount) : null)
+        : (whole.timed ? Math.round(whole.sum / whole.timed) : null),
       minMs: whole.min, maxMs: whole.max, p75Ms: percentile(0.75), p95Ms: percentile(0.95),
       sampleCount: whole.n, expectedSamples: expected,
     };

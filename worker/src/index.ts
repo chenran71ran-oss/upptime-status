@@ -1,23 +1,71 @@
-import type { PeriodKey, ServiceDetailResponseV2, StatusResponseV2 } from "../../shared/contracts.ts";
+import type { PeriodKey, ServiceDetailResponseV2, StatusResponseV2, StatusServiceV2 } from "../../shared/contracts.ts";
 import { DAY, HOUR, SLOT } from "../../shared/periods.ts";
 import { collect, sample } from "./collector";
 import config from "./targets.json";
 
 type Row = Parameters<typeof sample>[0];
 const ranges = ["day", "week", "month", "year", "all"];
+const targetSlugs = new Set(config.targets.map(t => t.slug));
 const failure = (status: number) => Response.json({ status }, {
   status, headers: { "Cache-Control": "no-store" },
 });
 
-async function detail(db: D1Database, snapshot: StatusResponseV2, slug: string, range: PeriodKey, slot: number) {
-  const service = snapshot.services.find(s => s.slug === slug);
-  if (!service) return null;
-  const start = Date.parse(service.timelines[range][0].startAt);
+// Pure immutable value cache keyed by published snapshot slot (no request/I/O handles).
+type SnapshotCacheEntry = {
+  slot: number;
+  raw: string;
+  parsed?: StatusResponseV2;
+  bySlug?: Map<string, StatusServiceV2>;
+};
+let snapshotCache: SnapshotCacheEntry | null = null;
+
+function setSnapshotCache(slot: number, raw: string, parsed?: StatusResponseV2) {
+  snapshotCache = parsed
+    ? { slot, raw, parsed, bySlug: new Map(parsed.services.map(s => [s.slug, s])) }
+    : { slot, raw };
+}
+
+async function loadSnapshotRaw(db: D1Database, expectedSlot: number): Promise<string | null> {
+  if (snapshotCache && snapshotCache.slot === expectedSlot) return snapshotCache.raw;
+  const row = await db.prepare("SELECT slot, payload FROM snapshots WHERE id=1")
+    .first<{ slot: number; payload: string }>();
+  if (!row) return null;
+  setSnapshotCache(row.slot, row.payload);
+  return row.payload;
+}
+
+async function loadSnapshotParsed(
+  db: D1Database,
+  expectedSlot: number,
+): Promise<{ parsed: StatusResponseV2; bySlug: Map<string, StatusServiceV2> } | null> {
+  if (snapshotCache && snapshotCache.slot === expectedSlot && snapshotCache.parsed && snapshotCache.bySlug) {
+    return { parsed: snapshotCache.parsed, bySlug: snapshotCache.bySlug };
+  }
+  const raw = await loadSnapshotRaw(db, expectedSlot);
+  if (!raw || !snapshotCache) return null;
+  if (!snapshotCache.parsed || !snapshotCache.bySlug) {
+    const parsed = JSON.parse(raw) as StatusResponseV2;
+    const bySlug = new Map(parsed.services.map(s => [s.slug, s]));
+    snapshotCache.parsed = parsed;
+    snapshotCache.bySlug = bySlug;
+  }
+  return { parsed: snapshotCache.parsed, bySlug: snapshotCache.bySlug };
+}
+
+async function detail(
+  db: D1Database,
+  snapshot: StatusResponseV2,
+  baseService: StatusServiceV2,
+  slug: string,
+  range: PeriodKey,
+  slot: number,
+) {
+  const start = Date.parse(baseService.timelines[range][0].startAt);
   const end = slot + SLOT;
   const aggregated = range !== "day";
   const unit = range === "week" ? "hour" : "day";
   const statements = [
-    db.prepare(`SELECT * FROM checks WHERE slug=? AND slot>=? AND slot<?
+    db.prepare(`SELECT slug,slot,checked,code,ms,error,status FROM checks WHERE slug=? AND slot>=? AND slot<?
       ORDER BY slot DESC LIMIT ?`).bind(slug, start, end, aggregated ? 36 : 288),
   ];
   if (aggregated) {
@@ -37,13 +85,21 @@ async function detail(db: D1Database, snapshot: StatusResponseV2, slug: string, 
       .bind(slug, start, end));
   }
   const data = await db.batch(statements);
-  const series = (data[0].results as Row[]).map(sample);
-  const metric = service.metrics[range];
+  const isoCache = new Map<number, string>();
+  const series = (data[0].results as Row[]).map(r => sample(r, isoCache));
+
+  // Keep cached snapshot strictly immutable by cloning only the modified metric branch.
+  let service = baseService;
   if (end - start <= 30 * DAY) {
     const values = data.at(-1)!.results[0] as { samples: number; p75Ms: number | null; p95Ms: number | null };
-    if (metric.sampleCount === values.samples) {
-      metric.p75Ms = values.p75Ms;
-      metric.p95Ms = values.p95Ms;
+    if (baseService.metrics[range].sampleCount === values.samples) {
+      service = {
+        ...baseService,
+        metrics: {
+          ...baseService.metrics,
+          [range]: { ...baseService.metrics[range], p75Ms: values.p75Ms, p95Ms: values.p95Ms },
+        },
+      };
     }
   }
   const response: ServiceDetailResponseV2 = {
@@ -52,7 +108,7 @@ async function detail(db: D1Database, snapshot: StatusResponseV2, slug: string, 
   };
   if (aggregated) response.trend = {
     intervalSeconds: (unit === "hour" ? HOUR : DAY) / 1000,
-    points: (data[1].results as Row[]).map(sample),
+    points: (data[1].results as Row[]).map(r => sample(r, isoCache)),
   };
   return response;
 }
@@ -63,7 +119,7 @@ async function respond(request: Request, db: D1Database, ctx: ExecutionContext) 
   const match = /^\/api\/services\/([a-z0-9-]+)$/.exec(url.pathname);
   const range = url.searchParams.get("range") ?? "day";
   if (match) {
-    if (!config.targets.some(t => t.slug === match[1])) return failure(404);
+    if (!targetSlugs.has(match[1])) return failure(404);
     if (!ranges.includes(range)) return failure(400);
   } else if (url.pathname !== "/api/status" && url.pathname !== "/api/incidents") {
     return failure(404);
@@ -75,12 +131,14 @@ async function respond(request: Request, db: D1Database, ctx: ExecutionContext) 
     if (cached) return cached;
   }
 
-  const row = await db.prepare("SELECT slot,payload FROM snapshots WHERE id=1")
-    .first<{slot: number; payload: string}>();
-  if (!row) return failure(503);
+  // Read only 8-byte slot first so Edge Cache hits and isolate-warm misses never transfer the full snapshot from D1.
+  const slotRow = await db.prepare("SELECT slot FROM snapshots WHERE id=1").first<{ slot: number }>();
+  if (!slotRow) return failure(503);
+  const slot = slotRow.slot;
+
   // A new overview must not open a detail cached for the previous probe.
   if (match) {
-    url.searchParams.set("slot", String(row.slot));
+    url.searchParams.set("slot", String(slot));
     const cached = await cache.match(url.href);
     if (cached) {
       const response = new Response(cached.body, cached);
@@ -88,17 +146,25 @@ async function respond(request: Request, db: D1Database, ctx: ExecutionContext) 
       return response;
     }
   }
-  let body = row.payload;
+
+  let body: string;
   if (match || url.pathname === "/api/incidents") {
-    const snapshot: StatusResponseV2 = JSON.parse(body);
+    const entry = await loadSnapshotParsed(db, slot);
+    if (!entry) return failure(503);
     if (match) {
-      const result = await detail(db, snapshot, match[1], range as PeriodKey, row.slot);
-      if (!result) return failure(404);
+      const baseService = entry.bySlug.get(match[1]);
+      if (!baseService) return failure(404);
+      const result = await detail(db, entry.parsed, baseService, match[1], range as PeriodKey, slot);
       body = JSON.stringify(result);
     } else {
-      body = JSON.stringify({ schemaVersion: 2, incidents: snapshot.incidents });
+      body = JSON.stringify({ schemaVersion: 2, incidents: entry.parsed.incidents });
     }
+  } else {
+    const raw = await loadSnapshotRaw(db, slot);
+    if (!raw) return failure(503);
+    body = raw;
   }
+
   const response = new Response(body, { headers: {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "public, max-age=30",
@@ -111,7 +177,9 @@ async function respond(request: Request, db: D1Database, ctx: ExecutionContext) 
 
 export default {
   async scheduled(controller, env) {
-    await collect(env.DB, controller.scheduledTime);
+    await collect(env.DB, controller.scheduledTime, (slot, payload, parsed) => {
+      setSnapshotCache(slot, payload, parsed);
+    });
   },
   async fetch(request, env, ctx) {
     try {

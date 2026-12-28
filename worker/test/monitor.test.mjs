@@ -4,14 +4,20 @@ import { startWorker } from "../local.mjs";
 import { SLOT } from "../../shared/periods.ts";
 
 test("D1 migration, scheduling, failure confirmation, recovery, ranges and deduplication", async t => {
-  let phase = "ok", calls = 0;
+  let phase = "ok", calls = 0, inFlight = 0, maxInFlight = 0;
   const { mf, db, worker } = await startWorker({
-    outboundService(request) {
-      const host = new URL(request.url).hostname.split(".")[0];
-      calls++;
-      const code = host === "radar" ? 401 : host === "home" ? 302 :
-        host === "emby" && phase === "fail" ? 503 : 200;
-      return new Response(null, { status: code });
+    async outboundService(request) {
+      inFlight++;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      try {
+        const host = new URL(request.url).hostname.split(".")[0];
+        calls++;
+        const code = host === "radar" ? 401 : host === "home" ? 302 :
+          host === "emby" && phase === "fail" ? 503 : 200;
+        return new Response(null, { status: code, headers: { "cf-ray": "9999999999999999-HKG" } });
+      } finally {
+        inFlight--;
+      }
     },
   });
   t.after(() => mf.dispose());
@@ -54,4 +60,10 @@ test("D1 migration, scheduling, failure confirmation, recovery, ranges and dedup
         detail.service.timelines.month.filter(b => b.sampleCount > 0).length);
     }
   }
+  assert.ok(maxInFlight >= 1 && maxInFlight <= 5, `expected maxInFlight <= 5, got ${maxInFlight}`);
+  // Repeated detail fetch must not mutate the isolate-cached overview snapshot.
+  const detailAgain = await (await request("services/emby?range=day")).json();
+  assert.equal(detailAgain.series.length, 4);
+  const overviewAfter = await (await request("status")).json();
+  assert.equal(overviewAfter.services.find(s => s.slug === "emby").metrics.day.p75Ms, null);
 });

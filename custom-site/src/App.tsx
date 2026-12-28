@@ -289,7 +289,7 @@ export function App() {
                 }}
               >
                 <span className="brand-mark" aria-hidden="true">
-                  <BrandLogo size={32} />
+                  <BrandLogo size={34} />
                 </span>
                 <span className="brand-title">{data?.site.name || "Cloudflare Status"}</span>
               </a>

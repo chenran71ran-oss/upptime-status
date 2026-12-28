@@ -319,6 +319,22 @@ async function fetchIncidentsSnapshot(owner, repo) {
   }
 }
 
+const FULLBLEED_ICONS = new Set(["json-crack", "emby", "ai-leader"]);
+
+function resolveLocalIcon(slug) {
+  const iconsDir = path.join(PUBLIC_DIR, "icons");
+  for (const ext of ["svg", "png", "jpg", "jpeg", "webp"]) {
+    const candidate = path.join(iconsDir, `${slug}.${ext}`);
+    if (fs.existsSync(candidate)) {
+      return {
+        iconUrl: `/icons/${slug}.${ext}`,
+        iconFit: FULLBLEED_ICONS.has(slug) ? "cover" : "contain",
+      };
+    }
+  }
+  return { iconUrl: null, iconFit: "contain" };
+}
+
 function copyDir(src, dst) {
   fs.mkdirSync(dst, { recursive: true });
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
@@ -375,10 +391,13 @@ async function main() {
       lastUpdated || new Date().toISOString(),
       30
     );
+    const localIcon = resolveLocalIcon(slug);
 
     return {
       name: item.name,
       slug,
+      iconUrl: localIcon.iconUrl,
+      iconFit: localIcon.iconFit,
       groupId: groupInfo.id,
       groupLabel: groupInfo.label,
       description: DEFAULT_DESCRIPTIONS[slug] || hostname,
@@ -461,6 +480,12 @@ async function main() {
       "/history/:slug / 200\n/incident/:number / 200\n",
       "utf8"
     );
+  }
+
+  // Preserve /upptime-icon.svg for Home Lab tile & legacy references
+  const legacyIconSrc = path.join(ROOT_DIR, "assets", "upptime-icon.svg");
+  if (fs.existsSync(legacyIconSrc)) {
+    fs.copyFileSync(legacyIconSrc, path.join(DIST_DIR, "upptime-icon.svg"));
   }
 
   // SPA fallback 404.html (identical to index.html for GitHub Pages / static hosts)

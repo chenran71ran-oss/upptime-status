@@ -11,9 +11,38 @@ import type {
 } from "@shared/contracts";
 import { getServicePresentationMeta } from "@shared/services";
 
+const API_TIMEOUT_MS = 3000;
+
+let latestWorkerCheckMs: number | null = null;
+
 function isJsonResponse(res: Response): boolean {
-  const ct = res.headers.get("content-type") || "";
-  return ct.includes("application/json");
+  const ct = (res.headers.get("content-type") || "").toLowerCase();
+  return ct.includes("application/json") || ct.includes("+json");
+}
+
+function createTimedSignal(parentSignal: AbortSignal | undefined, timeoutMs: number): {
+  signal: AbortSignal;
+  cleanup: () => void;
+} {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new Error("Request timeout")), timeoutMs);
+
+  const onParentAbort = () => controller.abort(parentSignal?.reason);
+  if (parentSignal) {
+    if (parentSignal.aborted) {
+      controller.abort(parentSignal.reason);
+    } else {
+      parentSignal.addEventListener("abort", onParentAbort, { once: true });
+    }
+  }
+
+  return {
+    signal: controller.signal,
+    cleanup: () => {
+      clearTimeout(timer);
+      parentSignal?.removeEventListener("abort", onParentAbort);
+    },
+  };
 }
 
 function parsePct(v: unknown): number | null {
@@ -53,6 +82,17 @@ function emptyMetric(): PeriodMetric {
   };
 }
 
+function isValidV2Payload(raw: unknown): raw is StatusResponseV2 {
+  if (!raw || typeof raw !== "object") return false;
+  const obj = raw as Record<string, unknown>;
+  return (
+    obj.schemaVersion === 2 &&
+    (obj.source === "cloudflare-worker" || obj.source === "static-snapshot") &&
+    Array.isArray(obj.services) &&
+    typeof obj.generatedAt === "string"
+  );
+}
+
 /**
  * Adapts either V2 numeric payloads (from Cloudflare Worker or V2 build.mjs)
  * or legacy V1 snapshots into the strict StatusResponseV2 frontend model.
@@ -63,8 +103,8 @@ export function adaptStatusPayload(raw: any): StatusResponseV2 {
     throw new Error("Invalid status payload structure");
   }
 
-  if (raw.schemaVersion === 2) {
-    return raw as StatusResponseV2;
+  if (isValidV2Payload(raw)) {
+    return raw;
   }
 
   // Legacy V1 adapter (defensive fallback)
@@ -182,41 +222,75 @@ export function adaptStatusPayload(raw: any): StatusResponseV2 {
 
 /**
  * Primary status fetcher:
- * 1. Tries same-origin Worker API `/api/status` (no cache-busting query string!)
- * 2. Transparently falls back to same-origin static snapshot `/data/status.json`
+ * 1. Tries same-origin Worker API `/api/status` (3s timeout, strict JSON Content-Type & V2 validation)
+ * 2. If Worker previously served fresher data and fails now, throws so TanStack Query preserves
+ *    the fresher cached Worker payload and surfaces staleness instead of silently overwriting with
+ *    an older static snapshot.
+ * 3. Otherwise falls back seamlessly to same-origin static snapshot `/data/status.json`.
  * Never calls raw.githubusercontent.com or api.github.com from the browser.
  */
 export async function fetchStatus(signal?: AbortSignal): Promise<StatusResponseV2> {
+  const apiAttempt = createTimedSignal(signal, API_TIMEOUT_MS);
+  let workerError: Error | null = null;
   try {
     const apiRes = await fetch("/api/status", {
-      signal,
+      signal: apiAttempt.signal,
       headers: { Accept: "application/json" },
     });
     if (apiRes.ok && isJsonResponse(apiRes)) {
       const json = await apiRes.json();
-      if (json && Array.isArray(json.services)) {
-        return adaptStatusPayload(json);
+      if (isValidV2Payload(json)) {
+        if (json.source === "cloudflare-worker") {
+          const ts = json.lastCheckAt ? Date.parse(json.lastCheckAt) : Date.now();
+          if (Number.isFinite(ts)) {
+            latestWorkerCheckMs = Math.max(latestWorkerCheckMs ?? 0, ts);
+          }
+        }
+        return json;
       }
+      workerError = new Error("状态接口返回结构不符合 V2 契约");
+    } else if (apiRes.status >= 500) {
+      workerError = new Error(`状态接口异常 (HTTP ${apiRes.status})`);
     }
   } catch (err) {
     if (signal?.aborted) throw err;
-    // Worker API not deployed yet or temporarily unreachable -> fall back to static snapshot
+    workerError = err instanceof Error ? err : new Error("状态接口请求失败");
+  } finally {
+    apiAttempt.cleanup();
   }
 
-  const snapRes = await fetch("/data/status.json", {
-    signal,
-    headers: { Accept: "application/json" },
-  });
-  if (!snapRes.ok) {
-    throw new Error(`无法加载状态快照 (HTTP ${snapRes.status})`);
+  // Fallback to same-origin static snapshot
+  const snapAttempt = createTimedSignal(signal, API_TIMEOUT_MS + 2000);
+  try {
+    const snapRes = await fetch("/data/status.json", {
+      signal: snapAttempt.signal,
+      headers: { Accept: "application/json" },
+    });
+    if (!snapRes.ok || !isJsonResponse(snapRes)) {
+      throw workerError || new Error(`无法加载状态数据 (HTTP ${snapRes.status})`);
+    }
+    const snapJson = await snapRes.json();
+    const adapted = adaptStatusPayload(snapJson);
+
+    // Guard: never silently overwrite newer Worker data with an older static snapshot
+    if (latestWorkerCheckMs !== null) {
+      const snapCheckMs = adapted.lastCheckAt ? Date.parse(adapted.lastCheckAt) : 0;
+      if (!Number.isFinite(snapCheckMs) || snapCheckMs < latestWorkerCheckMs) {
+        throw workerError || new Error("实时状态接口暂不可用");
+      }
+    }
+
+    return adapted;
+  } finally {
+    snapAttempt.cleanup();
   }
-  const snapJson = await snapRes.json();
-  return adaptStatusPayload(snapJson);
 }
 
 /**
  * On-demand service detail series fetcher for Codex's Stage 3 Worker API.
- * When running in static-snapshot mode, returns the preloaded service & series immediately.
+ * Validates HTTP status, JSON Content-Type, and schemaVersion=2 with 3s timeout;
+ * when in static-snapshot mode (or if detail endpoint unavailable), filters the
+ * preloaded series accurately by range.
  */
 export async function fetchServiceDetail(
   service: StatusServiceV2,
@@ -225,19 +299,22 @@ export async function fetchServiceDetail(
   signal?: AbortSignal
 ): Promise<ServiceDetailResponseV2> {
   if (source === "cloudflare-worker") {
+    const attempt = createTimedSignal(signal, API_TIMEOUT_MS);
     try {
       const res = await fetch(
         `/api/services/${encodeURIComponent(service.slug)}?range=${encodeURIComponent(range)}`,
-        { signal, headers: { Accept: "application/json" } }
+        { signal: attempt.signal, headers: { Accept: "application/json" } }
       );
       if (res.ok && isJsonResponse(res)) {
         const json = await res.json();
-        if (json && json.service && Array.isArray(json.series)) {
+        if (json && json.schemaVersion === 2 && json.service && Array.isArray(json.series)) {
           return json as ServiceDetailResponseV2;
         }
       }
     } catch (err) {
       if (signal?.aborted) throw err;
+    } finally {
+      attempt.cleanup();
     }
   }
 

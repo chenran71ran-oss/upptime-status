@@ -137,4 +137,6 @@ export interface ServiceDetailResponseV2 {
   range: PeriodKey;
   service: StatusServiceV2;
   series: HeartbeatSample[];
+  /** Optional aggregate chart, separate from the recent individual probes. */
+  trend?: { intervalSeconds: number; points: HeartbeatSample[] };
 }

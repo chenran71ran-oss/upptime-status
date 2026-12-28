@@ -2,7 +2,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -38,7 +38,7 @@ function unquote(val) {
   return s;
 }
 
-function parseExpectedCodes(raw) {
+export function parseExpectedCodes(raw) {
   if (!raw) return [200];
   const m = raw.match(/\[([^\]]+)\]/);
   if (!m) return [200];
@@ -49,7 +49,7 @@ function parseExpectedCodes(raw) {
   return nums.length ? nums : [200];
 }
 
-function parseSimpleUpptimeRc(ymlText) {
+export function parseSimpleUpptimeRc(ymlText) {
   const cfg = {
     owner: "chenran71ran-oss",
     repo: "upptime-status",
@@ -164,7 +164,7 @@ function getGitCheckHistory(slug, limit = 180) {
       if (!parsed) continue;
       checks.push({
         id: `${slug}-${hash.slice(0, 8)}`,
-        checkedAt: timestamp,
+        checkedAt: new Date(timestamp).toISOString(),
         status: parsed.status,
         code: parsed.code,
         latencyMs: parsed.latencyMs,
@@ -207,16 +207,6 @@ function formatUtcDay(ms) {
   return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
 }
 
-function formatShortCnDate(ms) {
-  const d = new Date(ms);
-  return `${d.getMonth() + 1}月${d.getDate()}日`;
-}
-
-function formatShortCnDateTime(ms) {
-  const d = new Date(ms);
-  return `${d.getMonth() + 1}月${d.getDate()}日 ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-}
-
 function sumDownMinutesInRange(dailyMinutesDown, startMs, endMs) {
   if (!dailyMinutesDown) return 0;
   let total = 0;
@@ -224,7 +214,6 @@ function sumDownMinutesInRange(dailyMinutesDown, startMs, endMs) {
     const dayStart = Date.parse(`${dateStr}T00:00:00.000Z`);
     const dayEnd = dayStart + 86400_000;
     if (dayEnd > startMs && dayStart < endMs) {
-      // Proportional overlap when bucket is sub-day; full minutes for >=1d buckets
       const overlap = Math.min(endMs, dayEnd) - Math.max(startMs, dayStart);
       const ratio = Math.min(1, Math.max(0, overlap / 86400_000));
       total += Number(mins || 0) * ratio;
@@ -234,12 +223,14 @@ function sumDownMinutesInRange(dailyMinutesDown, startMs, endMs) {
 }
 
 /**
- * Build honest multi-period timeline buckets:
- * - unmonitored: bucket ends before startTime and has 0 samples
- * - gap: bucket is within monitored window, has 0 samples AND 0 downMinutes (honest gap, NEVER fake green!)
- * - up / degraded / down: computed from real samples & dailyMinutesDown
+ * Builds honest timeline buckets for scheduled intervals (strictly UTC ISO startAt/endAt;
+ * never hardcodes browser-local ":00" ranges — frontend formats from startAt/endAt in local TZ).
+ *
+ * - unmonitored: bucket ends before service startTime and has 0 samples
+ * - gap: scheduled monitoring bucket inside active period with 0 samples & 0 downMinutes
+ * - up / degraded / down: calculated strictly from real checks & dailyMinutesDown
  */
-function buildTimelineBuckets({
+function buildScheduledBuckets({
   slug,
   periodKey,
   bucketCount,
@@ -265,31 +256,17 @@ function buildTimelineBuckets({
 
     const downMinutes = sumDownMinutesInRange(dailyMinutesDown, bStart, bEnd);
     const isBeforeStart = startMs !== null && bEnd <= startMs && inBucket.length === 0 && downMinutes === 0;
-
-    let label = formatShortCnDate(bStart);
-    let rangeLabel = `${formatShortCnDate(bStart)}`;
-    if (periodKey === "day") {
-      const d1 = new Date(bStart);
-      const d2 = new Date(bEnd);
-      label = `${pad2(d1.getHours())}:00`;
-      rangeLabel = `${d1.getMonth() + 1}月${d1.getDate()}日 ${pad2(d1.getHours())}:00–${pad2(d2.getHours())}:00`;
-    } else if (periodKey === "week") {
-      rangeLabel = `${formatShortCnDateTime(bStart)} – ${pad2(new Date(bEnd).getHours())}:${pad2(new Date(bEnd).getMinutes())}`;
-    } else if (periodKey === "month") {
-      label = formatShortCnDate(bStart);
-      rangeLabel = `${new Date(bStart).getFullYear()}年${formatShortCnDate(bStart)}`;
-    } else {
-      label = formatShortCnDate(bStart);
-      rangeLabel = `${formatShortCnDate(bStart)} – ${formatShortCnDate(bEnd)}`;
-    }
+    const startIso = new Date(bStart).toISOString();
+    const endIso = new Date(bEnd).toISOString();
+    const fallbackLabel = formatUtcDay(bStart);
 
     if (isBeforeStart) {
       buckets.push({
         id: `${slug}-${periodKey}-${i}`,
-        label,
-        rangeLabel,
-        startAt: new Date(bStart).toISOString(),
-        endAt: new Date(bEnd).toISOString(),
+        label: fallbackLabel,
+        rangeLabel: fallbackLabel,
+        startAt: startIso,
+        endAt: endIso,
         status: "unmonitored",
         uptimePct: null,
         coveragePct: null,
@@ -304,13 +281,12 @@ function buildTimelineBuckets({
     }
 
     if (inBucket.length === 0 && downMinutes === 0) {
-      // Honest monitoring gap — NEVER fake 100% up!
       buckets.push({
         id: `${slug}-${periodKey}-${i}`,
-        label,
-        rangeLabel,
-        startAt: new Date(bStart).toISOString(),
-        endAt: new Date(bEnd).toISOString(),
+        label: fallbackLabel,
+        rangeLabel: fallbackLabel,
+        startAt: startIso,
+        endAt: endIso,
         status: "gap",
         uptimePct: null,
         coveragePct: 0,
@@ -339,26 +315,22 @@ function buildTimelineBuckets({
       status = "degraded";
     }
 
-    let uptimePct;
+    let uptimePct = null;
     if (downMinutes > 0) {
       uptimePct = Number(Math.max(0, ((bucketTotalMinutes - downMinutes) / bucketTotalMinutes) * 100).toFixed(2));
     } else if (inBucket.length > 0) {
       uptimePct = Number((((inBucket.length - downChecks) / inBucket.length) * 100).toFixed(2));
-    } else {
-      uptimePct = null;
     }
 
-    const coveragePct =
-      expectedPerBucket > 0
-        ? Number(Math.min(100, (inBucket.length / expectedPerBucket) * 100).toFixed(2))
-        : null;
+    const expected = Math.max(1, expectedPerBucket);
+    const coveragePct = Number(Math.min(100, (inBucket.length / expected) * 100).toFixed(2));
 
     buckets.push({
       id: `${slug}-${periodKey}-${i}`,
-      label,
-      rangeLabel,
-      startAt: new Date(bStart).toISOString(),
-      endAt: new Date(bEnd).toISOString(),
+      label: fallbackLabel,
+      rangeLabel: fallbackLabel,
+      startAt: startIso,
+      endAt: endIso,
       status,
       uptimePct,
       coveragePct,
@@ -366,12 +338,65 @@ function buildTimelineBuckets({
       maxMs,
       lastCode,
       sampleCount: inBucket.length,
-      expectedSamples: expectedPerBucket,
+      expectedSamples: expected,
       downMinutes,
     });
   }
 
   return buckets;
+}
+
+/**
+ * For 24h in daily static-snapshot mode, represent actual recorded samples directly
+ * instead of fabricating 23 fake hourly "gap" bars when no hourly schedule exists.
+ */
+function buildActualSampleBuckets(slug, periodKey, checks, windowStartMs, windowEndMs) {
+  const inWindow = checks
+    .filter((c) => {
+      const t = Date.parse(c.checkedAt);
+      return t >= windowStartMs && t <= windowEndMs;
+    })
+    .reverse();
+
+  if (inWindow.length === 0) {
+    const startIso = new Date(windowStartMs).toISOString();
+    const endIso = new Date(windowEndMs).toISOString();
+    return [
+      {
+        id: `${slug}-${periodKey}-gap-0`,
+        label: formatUtcDay(windowEndMs),
+        rangeLabel: formatUtcDay(windowEndMs),
+        startAt: startIso,
+        endAt: endIso,
+        status: "gap",
+        uptimePct: null,
+        coveragePct: 0,
+        avgMs: null,
+        maxMs: null,
+        lastCode: null,
+        sampleCount: 0,
+        expectedSamples: 1,
+        downMinutes: 0,
+      },
+    ];
+  }
+
+  return inWindow.map((c, idx) => ({
+    id: `${slug}-${periodKey}-s-${idx}`,
+    label: formatUtcDay(Date.parse(c.checkedAt)),
+    rangeLabel: c.checkedAt,
+    startAt: c.checkedAt,
+    endAt: c.checkedAt,
+    status: c.status === "unknown" ? "gap" : c.status,
+    uptimePct: c.status === "down" ? 0 : c.status === "up" ? 100 : c.status === "degraded" ? 50 : null,
+    coveragePct: 100,
+    avgMs: c.latencyMs,
+    maxMs: c.latencyMs,
+    lastCode: c.code,
+    sampleCount: 1,
+    expectedSamples: 1,
+    downMinutes: c.status === "down" ? 1 : 0,
+  }));
 }
 
 function buildPeriodMetric(checks, windowStartMs, windowEndMs, expectedSamples, summaryUptimeRaw, summaryTimeRaw) {
@@ -503,7 +528,6 @@ async function generateStatusData() {
   });
 
   const nowMs = latestTimestamp ? Date.parse(latestTimestamp) : Date.now();
-  // End of current UTC day for daily/monthly calendar alignment
   const refDate = new Date(nowMs);
   const utcDayEndMs =
     Date.UTC(refDate.getUTCFullYear(), refDate.getUTCMonth(), refDate.getUTCDate()) + 86400_000;
@@ -535,49 +559,79 @@ async function generateStatusData() {
         : null;
     const dailyMinutesDown = item.dailyMinutesDown || {};
 
-    // Upptime currently collects 1 response-time commit/day; keep expectedSamples honest for snapshot mode
-    // (1 sample/day for daily+ windows, 1 sample/bucket for sub-day windows to honestly reflect daily sampling vs 5-min Worker)
+    // Clean UTC day boundaries for daily static-snapshot schedules
     const dayStartMs = nowMs - 24 * 3600_000;
-    const weekStartMs = nowMs - 7 * 86400_000;
+    const weekStartMs = utcDayEndMs - 7 * 86400_000;
     const monthStartMs = utcDayEndMs - 30 * 86400_000;
-    const yearStartMs = utcDayEndMs - 52 * 7 * 86400_000;
-    const allStartMs = startMs !== null ? startMs : monthStartMs;
+    const startUtcDayMs =
+      startMs !== null
+        ? Date.UTC(
+            new Date(startMs).getUTCFullYear(),
+            new Date(startMs).getUTCMonth(),
+            new Date(startMs).getUTCDate()
+          )
+        : monthStartMs;
 
-    const monitoredDaysCount =
-      startMs !== null ? Math.max(1, Math.ceil((utcDayEndMs - startMs) / 86400_000)) : 0;
+    const monitoredDaysCount = Math.max(1, Math.round((utcDayEndMs - startUtcDayMs) / 86400_000));
+    const yearWindowDays = Math.min(365, monitoredDaysCount);
+    const yearStartMs = utcDayEndMs - yearWindowDays * 86400_000;
+
+    // For daily static snapshot mode (1 scheduled check/day):
+    // - day (24h): actual recorded check(s), NO fake 23 hourly gap bars
+    // - week (7d): 7 daily bars (1/day)
+    // - month (30d): 30 daily bars (pre-start unmonitored, monitored days 1/day)
+    // - year (1y): aggregate by actual monitored span (daily up to 30d; weekly up to 52w once >30d)
+    // - all: aggregate by actual monitored history (daily up to 30d; 30 equal buckets beyond 30d)
+    const yearBuckets =
+      monitoredDaysCount <= 30
+        ? buildScheduledBuckets({
+            slug,
+            periodKey: "year",
+            bucketCount: monitoredDaysCount,
+            windowStartMs: startUtcDayMs,
+            windowEndMs: utcDayEndMs,
+            startMs,
+            checks,
+            dailyMinutesDown,
+            expectedPerBucket: 1,
+          })
+        : buildScheduledBuckets({
+            slug,
+            periodKey: "year",
+            bucketCount: Math.min(52, Math.ceil(yearWindowDays / 7)),
+            windowStartMs: yearStartMs,
+            windowEndMs: utcDayEndMs,
+            startMs,
+            checks,
+            dailyMinutesDown,
+            expectedPerBucket: 7,
+          });
+
+    const allBucketCount = monitoredDaysCount <= 30 ? monitoredDaysCount : 30;
+    const allExpectedPerBucket = Math.max(1, Math.round(monitoredDaysCount / allBucketCount));
 
     const metrics = {
       day: buildPeriodMetric(checks, dayStartMs, nowMs, 1, item.uptimeDay, item.timeDay),
-      week: buildPeriodMetric(checks, weekStartMs, nowMs, Math.min(7, monitoredDaysCount), item.uptimeWeek, item.timeWeek),
+      week: buildPeriodMetric(checks, weekStartMs, utcDayEndMs, Math.min(7, monitoredDaysCount), item.uptimeWeek, item.timeWeek),
       month: buildPeriodMetric(checks, monthStartMs, utcDayEndMs, Math.min(30, monitoredDaysCount), item.uptimeMonth, item.timeMonth),
       year: buildPeriodMetric(checks, yearStartMs, utcDayEndMs, Math.min(365, monitoredDaysCount), item.uptimeYear, item.timeYear),
-      all: buildPeriodMetric(checks, allStartMs, utcDayEndMs, monitoredDaysCount, item.uptime, item.time),
+      all: buildPeriodMetric(checks, startUtcDayMs, utcDayEndMs, monitoredDaysCount, item.uptime, item.time),
     };
 
     const timelines = {
-      day: buildTimelineBuckets({
-        slug,
-        periodKey: "day",
-        bucketCount: 24,
-        windowStartMs: dayStartMs,
-        windowEndMs: nowMs,
-        startMs,
-        checks,
-        dailyMinutesDown,
-        expectedPerBucket: 1,
-      }),
-      week: buildTimelineBuckets({
+      day: buildActualSampleBuckets(slug, "day", checks, dayStartMs, nowMs),
+      week: buildScheduledBuckets({
         slug,
         periodKey: "week",
-        bucketCount: 28,
+        bucketCount: 7,
         windowStartMs: weekStartMs,
-        windowEndMs: nowMs,
+        windowEndMs: utcDayEndMs,
         startMs,
         checks,
         dailyMinutesDown,
         expectedPerBucket: 1,
       }),
-      month: buildTimelineBuckets({
+      month: buildScheduledBuckets({
         slug,
         periodKey: "month",
         bucketCount: 30,
@@ -588,27 +642,17 @@ async function generateStatusData() {
         dailyMinutesDown,
         expectedPerBucket: 1,
       }),
-      year: buildTimelineBuckets({
+      year: yearBuckets,
+      all: buildScheduledBuckets({
         slug,
-        periodKey: "year",
-        bucketCount: 52,
-        windowStartMs: yearStartMs,
+        periodKey: "all",
+        bucketCount: allBucketCount,
+        windowStartMs: startUtcDayMs,
         windowEndMs: utcDayEndMs,
         startMs,
         checks,
         dailyMinutesDown,
-        expectedPerBucket: 7,
-      }),
-      all: buildTimelineBuckets({
-        slug,
-        periodKey: "all",
-        bucketCount: 30,
-        windowStartMs: allStartMs,
-        windowEndMs: Math.max(allStartMs + 86400_000, nowMs),
-        startMs,
-        checks,
-        dailyMinutesDown,
-        expectedPerBucket: 1,
+        expectedPerBucket: allExpectedPerBucket,
       }),
     };
 
@@ -688,7 +732,6 @@ function finalizeDist(rc) {
   }
   fs.writeFileSync(path.join(DIST_DIR, ".nojekyll"), "", "utf8");
 
-  // Preserve SPA deep-link redirects for Cloudflare Pages
   const redirectsContent = [
     "/history/:slug / 200",
     "/services/:slug / 200",
@@ -697,13 +740,11 @@ function finalizeDist(rc) {
   ].join("\n");
   fs.writeFileSync(path.join(DIST_DIR, "_redirects"), redirectsContent, "utf8");
 
-  // Preserve /upptime-icon.svg for Home Lab dashboard tile
   const legacyIconSrc = path.join(ROOT_DIR, "assets", "upptime-icon.svg");
   if (fs.existsSync(legacyIconSrc)) {
     fs.copyFileSync(legacyIconSrc, path.join(DIST_DIR, "upptime-icon.svg"));
   }
 
-  // SPA fallback 404.html
   const indexHtml = path.join(DIST_DIR, "index.html");
   if (fs.existsSync(indexHtml)) {
     fs.copyFileSync(indexHtml, path.join(DIST_DIR, "404.html"));
@@ -727,7 +768,9 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error("[status-v2] Build error:", err);
-  process.exit(1);
-});
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+  main().catch((err) => {
+    console.error("[status-v2] Build error:", err);
+    process.exit(1);
+  });
+}

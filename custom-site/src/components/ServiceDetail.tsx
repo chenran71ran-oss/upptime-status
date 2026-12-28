@@ -3,19 +3,23 @@ import type {
   HeartbeatSample,
   IncidentV2,
   PeriodKey,
+  PeriodMetric,
   StatusResponseV2,
   StatusServiceV2,
 } from "@shared/contracts";
 import { PERIOD_CONFIG } from "@shared/services";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Globe, X } from "lucide-react";
+import { Globe, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import { fetchServiceDetail } from "../lib/api";
 import {
+  formatDateParts,
   formatFullDateTime,
+  formatLocalMonthDay,
   formatRelativeTime,
   formatShortDateTime,
+  incidentTitle,
   statusLabel,
 } from "../lib/metrics";
 import { springs, transitions } from "../lib/motion";
@@ -23,62 +27,205 @@ import { HeartbeatBar } from "./HeartbeatBar";
 import { MetricNumber } from "./MetricNumber";
 import { SegmentedControl } from "./SegmentedControl";
 
+interface OriginOffset {
+  x: number;
+  y: number;
+}
+
 interface ServiceDetailProps {
   service: StatusServiceV2 | null;
   source: StatusResponseV2["source"];
-  repoUrl: string;
+  intervalSeconds: number;
   incidents: IncidentV2[];
   initialPeriod: PeriodKey;
+  originOffset: OriginOffset | null;
   onClose: () => void;
 }
 
-function LatencyChart({ series, serviceName }: { series: HeartbeatSample[]; serviceName: string }) {
+function LatencyChartSection({
+  series,
+  trend,
+  intervalSeconds,
+  metric,
+  serviceName,
+  range,
+  onSwitchToWeek,
+}: {
+  series: HeartbeatSample[];
+  trend?: { intervalSeconds: number; points: HeartbeatSample[] };
+  intervalSeconds: number;
+  metric: PeriodMetric | undefined;
+  serviceName: string;
+  range: PeriodKey;
+  onSwitchToWeek: () => void;
+}) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const chartSource = trend?.points?.length ? trend.points : series;
+  const effectiveIntervalSec = trend?.intervalSeconds ?? intervalSeconds;
+  const isAggregated = Boolean(trend?.points?.length);
 
-  const points = useMemo(
-    () =>
-      [...series]
-        .filter((s) => typeof s.latencyMs === "number" && s.latencyMs > 0)
-        .reverse(),
-    [series]
-  );
+  const points = useMemo(() => {
+    return [...chartSource]
+      .filter(
+        (s) =>
+          typeof s.latencyMs === "number" &&
+          s.latencyMs > 0 &&
+          Number.isFinite(Date.parse(s.checkedAt))
+      )
+      .sort((a, b) => Date.parse(a.checkedAt) - Date.parse(b.checkedAt));
+  }, [chartSource]);
 
+  // 0 valid samples -> clean empty state, no duplicate empty percentile grid
   if (points.length === 0) {
     return (
-      <div style={{ padding: "32px 0", textAlign: "center", color: "var(--text-tertiary)", fontSize: 13 }}>
-        该周期暂无响应时间采样记录
+      <div className="chart-card chart-empty">
+        <p className="chart-empty-title">暂无响应记录</p>
+        <p className="chart-empty-sub">当前统计周期内尚未收集到有效响应时间。</p>
       </div>
     );
   }
 
+  // 1 valid sample -> focused single-check card (never plot 1 lonely dot + 5 identical metrics)
+  if (points.length === 1) {
+    const pt = points[0];
+    const toneCls =
+      pt.status === "down" ? "is-down" : pt.status === "degraded" ? "is-degraded" : "is-up";
+    return (
+      <div className="chart-card single-sample-card">
+        <div className="single-sample-value metric">{pt.latencyMs} ms</div>
+        <div className={`status-indicator ${toneCls}`}>
+          <span className="status-dot" />
+          <span>
+            {pt.status === "down"
+              ? "服务响应中断"
+              : pt.status === "degraded"
+              ? "服务响应较慢"
+              : "服务响应正常"}
+          </span>
+        </div>
+        <div className="single-sample-time metric">
+          {formatFullDateTime(pt.checkedAt)}
+          {pt.code !== null ? ` · HTTP ${pt.code}` : ""}
+        </div>
+        <div className="single-sample-hint">当前周期仅有 1 次检测</div>
+        {range === "day" && (
+          <button type="button" className="btn btn-secondary" onClick={onSwitchToWeek}>
+            查看 7 天趋势
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  // >= 2 samples: compute true timestamp-proportional X coordinates & break curve on large gaps
   const W = 680;
-  const H = 170;
-  const padL = 42;
-  const padR = 14;
-  const padT = 14;
-  const padB = 24;
+  const H = 180;
+  const padL = 46;
+  const padR = 16;
+  const padT = 16;
+  const padB = 28;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
+
+  const timestamps = points.map((p) => Date.parse(p.checkedAt));
+  const minTs = timestamps[0];
+  const maxTs = timestamps[timestamps.length - 1];
+  const tsSpan = Math.max(1, maxTs - minTs);
 
   const rts = points.map((p) => p.latencyMs as number);
   const maxVal = Math.max(...rts, 100);
   const yMax = Math.ceil((maxVal * 1.18) / 50) * 50;
 
+  // Detect real sampling gaps (> 3x median step, minimum 2x standard interval) so we do not draw misleading lines
+  const diffs: number[] = [];
+  for (let i = 1; i < timestamps.length; i++) {
+    const d = timestamps[i] - timestamps[i - 1];
+    if (d > 0) diffs.push(d);
+  }
+  const sortedDiffs = [...diffs].sort((a, b) => a - b);
+  const medianDiff = sortedDiffs.length
+    ? sortedDiffs[Math.floor(sortedDiffs.length / 2)]
+    : Infinity;
+  const gapThresholdMs = Math.max(medianDiff * 3, effectiveIntervalSec * 2500);
+
   const coords = points.map((p, i) => {
-    const x = points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW;
+    const x =
+      maxTs === minTs
+        ? padL + (i / (points.length - 1)) * plotW
+        : padL + ((timestamps[i] - minTs) / tsSpan) * plotW;
     const y = padT + plotH - ((p.latencyMs as number) / yMax) * plotH;
-    return { x, y, p };
+    const breakBefore = i > 0 && timestamps[i] - timestamps[i - 1] > gapThresholdMs;
+    return { x, y, p, breakBefore };
   });
 
-  const linePath = coords
-    .map((c, idx) => `${idx === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`)
-    .join(" ");
-  const areaPath = `${linePath} L${coords[coords.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} L${coords[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
-
-  const labelStep = Math.max(1, Math.ceil(points.length / 5));
-  const minTailGap = Math.max(2, Math.ceil(labelStep * 0.65));
+  // Group into continuous segments so gaps break the stroke & fill honestly
+  const segments: Array<typeof coords> = [];
+  let currentSeg: typeof coords = [];
+  for (const c of coords) {
+    if (c.breakBefore && currentSeg.length > 0) {
+      segments.push(currentSeg);
+      currentSeg = [c];
+    } else {
+      currentSeg.push(c);
+    }
+  }
+  if (currentSeg.length > 0) segments.push(currentSeg);
 
   const activePoint = hoverIdx !== null ? coords[hoverIdx] : null;
+  const isDailyAggregate = isAggregated && effectiveIntervalSec >= 86400;
+  const isSubDaySpan = !isDailyAggregate && tsSpan < 24 * 3600_000;
+  const timeOnlyFmt = new Intl.DateTimeFormat("zh-CN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  const formatAxisLabel = (iso: string) => {
+    const ms = Date.parse(iso);
+    if (!Number.isFinite(ms)) return "—";
+    if (isDailyAggregate) {
+      return formatLocalMonthDay(new Date(ms + 12 * 3600_000).toISOString());
+    }
+    if (isSubDaySpan) {
+      return timeOnlyFmt.format(new Date(ms));
+    }
+    return formatLocalMonthDay(iso);
+  };
+  const formatHoverLabel = (iso: string) => {
+    const ms = Date.parse(iso);
+    if (!Number.isFinite(ms)) return "—";
+    if (isDailyAggregate) {
+      return new Date(ms + 12 * 3600_000).toLocaleDateString("zh-CN", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      });
+    }
+    return formatFullDateTime(iso);
+  };
+  const showFullPercentiles =
+    points.length >= 5 &&
+    metric?.p75Ms !== null &&
+    metric?.p75Ms !== undefined &&
+    metric?.p95Ms !== null &&
+    metric?.p95Ms !== undefined;
+
+  // Pick up to 5 well-spaced X-axis labels
+  const labelIndices: number[] = [];
+  const maxLabels = Math.min(5, coords.length);
+  if (maxLabels === coords.length) {
+    for (let i = 0; i < coords.length; i++) labelIndices.push(i);
+  } else {
+    const minPxGap = 86;
+    labelIndices.push(0);
+    let lastX = coords[0].x;
+    for (let i = 1; i < coords.length - 1; i++) {
+      if (coords[i].x - lastX >= minPxGap && coords[coords.length - 1].x - coords[i].x >= minPxGap) {
+        labelIndices.push(i);
+        lastX = coords[i].x;
+      }
+    }
+    labelIndices.push(coords.length - 1);
+  }
 
   const handleScrub = (clientX: number, svgEl: SVGSVGElement) => {
     const rect = svgEl.getBoundingClientRect();
@@ -96,21 +243,28 @@ function LatencyChart({ series, serviceName }: { series: HeartbeatSample[]; serv
   };
 
   return (
-    <div>
+    <div className="chart-card">
       <div className="chart-scrub-bar metric">
         {activePoint ? (
           <>
-            <span>{formatFullDateTime(activePoint.p.checkedAt)}</span>
+            <span>{formatHoverLabel(activePoint.p.checkedAt)}</span>
             <span style={{ color: "var(--text)", fontWeight: 600 }}>
               {activePoint.p.latencyMs} ms
               {activePoint.p.code !== null ? ` · HTTP ${activePoint.p.code}` : ""}
-              {activePoint.p.colo ? ` · ${activePoint.p.colo}` : ""}
             </span>
           </>
         ) : (
           <>
-            <span>悬停或滑动曲线查看单次采样</span>
-            <span>共 {points.length} 个有效采样点</span>
+            <span>
+              {isAggregated
+                ? effectiveIntervalSec >= 86400
+                  ? "日均响应时间（ms）"
+                  : "小时平均响应（ms）"
+                : "悬停或滑动查看单次响应"}
+            </span>
+            <span>
+              共 {points.length} {isAggregated ? "个时段" : "次有效检测"}
+            </span>
           </>
         )}
       </div>
@@ -146,10 +300,10 @@ function LatencyChart({ series, serviceName }: { series: HeartbeatSample[]; serv
               />
               <text
                 x={padL - 8}
-                y={y + 3.5}
+                y={y + 4}
                 textAnchor="end"
                 fill="var(--text-tertiary)"
-                fontSize="10.5"
+                fontSize="11.5"
                 fontFamily="var(--font-mono)"
               >
                 {val}
@@ -158,15 +312,26 @@ function LatencyChart({ series, serviceName }: { series: HeartbeatSample[]; serv
           );
         })}
 
-        <path d={areaPath} fill="url(#v2LatencyFill)" />
-        <path
-          d={linePath}
-          fill="none"
-          stroke="var(--success)"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        {segments.map((seg, sIdx) => {
+          if (seg.length < 2) return null;
+          const dLine = seg
+            .map((c, idx) => `${idx === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`)
+            .join(" ");
+          const dArea = `${dLine} L${seg[seg.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} L${seg[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+          return (
+            <g key={`seg-${sIdx}`}>
+              <path d={dArea} fill="url(#v2LatencyFill)" />
+              <path
+                d={dLine}
+                fill="none"
+                stroke="var(--success)"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </g>
+          );
+        })}
 
         {activePoint && (
           <line
@@ -182,12 +347,14 @@ function LatencyChart({ series, serviceName }: { series: HeartbeatSample[]; serv
 
         {coords.map((c, idx) => {
           const isFocused = hoverIdx === idx;
+          const isGapEdge = c.breakBefore || Boolean(coords[idx + 1]?.breakBefore);
+          if (coords.length > 40 && !isFocused && !isGapEdge) return null;
           return (
             <circle
               key={c.p.id}
               cx={c.x}
               cy={c.y}
-              r={isFocused ? 5 : 3}
+              r={isFocused ? 5 : 3.2}
               fill="var(--surface)"
               stroke="var(--success)"
               strokeWidth={isFocused ? 2.5 : 1.8}
@@ -195,27 +362,54 @@ function LatencyChart({ series, serviceName }: { series: HeartbeatSample[]; serv
           );
         })}
 
-        {coords.map((c, idx) => {
-          const show =
-            idx === 0 ||
-            idx === coords.length - 1 ||
-            (idx % labelStep === 0 && coords.length - 1 - idx >= minTailGap);
-          if (!show) return null;
+        {labelIndices.map((idx) => {
+          const c = coords[idx];
           return (
             <text
               key={`lbl-${c.p.id}`}
               x={c.x}
-              y={H - 5}
-              textAnchor="middle"
+              y={H - 6}
+              textAnchor={
+                idx === 0 ? "start" : idx === coords.length - 1 ? "end" : "middle"
+              }
               fill="var(--text-tertiary)"
-              fontSize="10.5"
+              fontSize="11.5"
               fontFamily="var(--font-mono)"
             >
-              {formatShortDateTime(c.p.checkedAt).slice(0, 5)}
+              {formatAxisLabel(c.p.checkedAt)}
             </text>
           );
         })}
       </svg>
+
+      <div
+        className={`percentiles-row metric ${showFullPercentiles ? "" : "is-compact"}`}
+      >
+        <div className="pct-cell">
+          <span className="pct-label">最小</span>
+          <MetricNumber value={metric?.minMs} suffix=" ms" className="pct-val" />
+        </div>
+        <div className="pct-cell">
+          <span className="pct-label">平均</span>
+          <MetricNumber value={metric?.avgMs} suffix=" ms" className="pct-val" />
+        </div>
+        {showFullPercentiles && (
+          <>
+            <div className="pct-cell">
+              <span className="pct-label">P75</span>
+              <MetricNumber value={metric?.p75Ms} suffix=" ms" className="pct-val" />
+            </div>
+            <div className="pct-cell">
+              <span className="pct-label">P95</span>
+              <MetricNumber value={metric?.p95Ms} suffix=" ms" className="pct-val" />
+            </div>
+          </>
+        )}
+        <div className="pct-cell">
+          <span className="pct-label">最大</span>
+          <MetricNumber value={metric?.maxMs} suffix=" ms" className="pct-val" />
+        </div>
+      </div>
     </div>
   );
 }
@@ -223,12 +417,23 @@ function LatencyChart({ series, serviceName }: { series: HeartbeatSample[]; serv
 export function ServiceDetail({
   service,
   source,
-  repoUrl,
+  intervalSeconds,
   incidents,
   initialPeriod,
+  originOffset,
   onClose,
 }: ServiceDetailProps) {
   const [range, setRange] = useState<PeriodKey>(initialPeriod);
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 680px)").matches
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 680px)");
+    const onChange = () => setIsMobile(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     if (service) setRange(initialPeriod);
@@ -262,6 +467,21 @@ export function ServiceDetail({
     label: p.shortLabel,
   }));
 
+  const activeTimeline = activeService?.timelines[range] || [];
+  const hasUnmonitored = activeTimeline.some((b) => b.status === "unmonitored");
+  const hasGap = activeTimeline.some((b) => b.status === "gap");
+
+  const dx = originOffset ? Math.max(-180, Math.min(180, originOffset.x * 0.26)) : 0;
+  const dy = originOffset ? Math.max(-120, Math.min(120, originOffset.y * 0.26)) : 18;
+
+  const dialogInitial = isMobile
+    ? { opacity: 0.92, y: "100%", x: 0, scale: 1 }
+    : { opacity: 0, x: dx, y: dy, scale: 0.9 };
+  const dialogAnimate = { opacity: 1, x: 0, y: 0, scale: 1 };
+  const dialogExit = isMobile
+    ? { opacity: 0.85, y: "100%", x: 0, scale: 1 }
+    : { opacity: 0, x: dx * 0.6, y: dy * 0.6, scale: 0.93 };
+
   return (
     <Dialog.Root open={Boolean(service)} onOpenChange={(open) => !open && onClose()}>
       <AnimatePresence>
@@ -284,9 +504,9 @@ export function ServiceDetail({
               >
                 <motion.div
                   className="detail-content"
-                  initial={{ opacity: 0, scale: 0.94, y: 20 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96, y: 14 }}
+                  initial={dialogInitial}
+                  animate={dialogAnimate}
+                  exit={dialogExit}
                   transition={springs.detail}
                 >
                   <div className="detail-header">
@@ -314,11 +534,20 @@ export function ServiceDetail({
                           </span>
                         </div>
                         <Dialog.Description className="detail-sub">
-                          {activeService.groupLabel} · {activeService.description}
+                          {activeService.groupLabel}
                         </Dialog.Description>
                       </div>
                     </div>
 
+                    <a
+                      className="btn btn-secondary visit-service"
+                      href={activeService.visitUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`访问 ${activeService.name}（新窗口）`}
+                    >
+                      访问服务
+                    </a>
                     <Dialog.Close asChild>
                       <button type="button" className="icon-btn" aria-label="关闭详情">
                         <X size={16} strokeWidth={2} />
@@ -329,7 +558,7 @@ export function ServiceDetail({
                   <div className="detail-body">
                     <div className="detail-kpis">
                       <div className="kpi-tile">
-                        <div className="kpi-label">当前响应</div>
+                        <div className="kpi-label">最近响应</div>
                         <MetricNumber
                           value={activeService.lastCheck.latencyMs}
                           suffix=" ms"
@@ -338,7 +567,7 @@ export function ServiceDetail({
                         <div className="kpi-sub metric">
                           {activeService.lastCheck.code !== null
                             ? `HTTP ${activeService.lastCheck.code}`
-                            : "无状态码"}
+                            : "—"}
                         </div>
                       </div>
 
@@ -353,10 +582,7 @@ export function ServiceDetail({
                           className="kpi-value"
                         />
                         <div className="kpi-sub metric">
-                          采样 {metric?.sampleCount ?? 0}
-                          {metric && metric.expectedSamples > 0
-                            ? ` / ${metric.expectedSamples}`
-                            : " 次"}
+                          平均 {metric?.avgMs == null ? "—" : `${metric.avgMs} ms`}
                         </div>
                       </div>
 
@@ -368,7 +594,9 @@ export function ServiceDetail({
                           suffix="%"
                           className="kpi-value"
                         />
-                        <div className="kpi-sub">仅计真实落盘探测</div>
+                        <div className="kpi-sub metric">
+                          已检测 {metric?.sampleCount ?? 0} 次
+                        </div>
                       </div>
 
                       <div className="kpi-tile">
@@ -382,60 +610,50 @@ export function ServiceDetail({
                       </div>
                     </div>
 
-                    <div className="detail-section-head">
-                      <h3 className="detail-section-title">响应时间趋势</h3>
-                      <SegmentedControl
-                        options={periodOptions}
-                        value={range}
-                        onChange={setRange}
-                        layoutId="detail-period-pill"
-                        ariaLabel="详情统计周期"
-                        size="sm"
-                      />
-                    </div>
-
-                    <div className="chart-card">
-                      <LatencyChart series={series} serviceName={activeService.name} />
-                      <div className="percentiles-row metric">
-                        <div className="pct-cell">
-                          <span className="pct-label">最小</span>
-                          <MetricNumber value={metric?.minMs} suffix=" ms" className="pct-val" />
-                        </div>
-                        <div className="pct-cell">
-                          <span className="pct-label">平均</span>
-                          <MetricNumber value={metric?.avgMs} suffix=" ms" className="pct-val" />
-                        </div>
-                        <div className="pct-cell">
-                          <span className="pct-label">P75</span>
-                          <MetricNumber value={metric?.p75Ms} suffix=" ms" className="pct-val" />
-                        </div>
-                        <div className="pct-cell">
-                          <span className="pct-label">P95</span>
-                          <MetricNumber value={metric?.p95Ms} suffix=" ms" className="pct-val" />
-                        </div>
-                        <div className="pct-cell">
-                          <span className="pct-label">最大</span>
-                          <MetricNumber value={metric?.maxMs} suffix=" ms" className="pct-val" />
-                        </div>
+                    <div>
+                      <div className="detail-section-head">
+                        <h3 className="detail-section-title">响应时间趋势</h3>
+                        <SegmentedControl
+                          options={periodOptions}
+                          value={range}
+                          onChange={setRange}
+                          layoutId="detail-period-pill"
+                          ariaLabel="详情统计周期"
+                          size="sm"
+                        />
                       </div>
+
+                      <LatencyChartSection
+                        series={series}
+                        trend={detailQuery.data?.trend}
+                        intervalSeconds={intervalSeconds}
+                        metric={metric}
+                        serviceName={activeService.name}
+                        range={range}
+                        onSwitchToWeek={() => setRange("week")}
+                      />
                     </div>
 
                     <div>
                       <div className="detail-section-head">
-                        <h3 className="detail-section-title">历史可用性分布</h3>
+                        <h3 className="detail-section-title">历史可用性</h3>
                         <div className="legend-row">
                           <span className="legend-item">
                             <span className="legend-swatch is-up" />
                             <span>正常</span>
                           </span>
-                          <span className="legend-item">
-                            <span className="legend-swatch is-unmonitored" />
-                            <span>尚未监控</span>
-                          </span>
-                          <span className="legend-item">
-                            <span className="legend-swatch is-gap" />
-                            <span>采集缺口</span>
-                          </span>
+                          {hasUnmonitored && (
+                            <span className="legend-item">
+                              <span className="legend-swatch is-unmonitored" />
+                              <span>尚未监控</span>
+                            </span>
+                          )}
+                          {hasGap && (
+                            <span className="legend-item">
+                              <span className="legend-swatch is-gap" />
+                              <span>暂无数据</span>
+                            </span>
+                          )}
                         </div>
                       </div>
                       <div className="detail-availability-box">
@@ -444,7 +662,9 @@ export function ServiceDetail({
                           timelines={activeService.timelines}
                           heartbeats={series}
                           startTime={activeService.startTime}
+                          intervalSeconds={intervalSeconds}
                           serviceName={activeService.name}
+                          showHttpCode
                         />
                       </div>
                     </div>
@@ -452,9 +672,9 @@ export function ServiceDetail({
                     {relatedIncidents.length > 0 && (
                       <div>
                         <div className="detail-section-head">
-                          <h3 className="detail-section-title">相关故障记录</h3>
+                          <h3 className="detail-section-title">最近故障记录</h3>
                           <span className="detail-section-meta metric">
-                            {relatedIncidents.length} 条
+                            {relatedIncidents.length} 起
                           </span>
                         </div>
                         <div className="timeline-list">
@@ -462,7 +682,7 @@ export function ServiceDetail({
                             <div key={inc.number} className="incident-card" style={{ padding: 14 }}>
                               <div className="incident-card-head">
                                 <span style={{ fontWeight: 600 }}>
-                                  #{inc.number} {inc.title}
+                                  {incidentTitle(inc.title)}
                                 </span>
                                 <span
                                   className={`status-indicator ${
@@ -484,7 +704,7 @@ export function ServiceDetail({
 
                     <div>
                       <div className="detail-section-head">
-                        <h3 className="detail-section-title">最近探测记录</h3>
+                        <h3 className="detail-section-title">最近检测记录</h3>
                         <span className="detail-section-meta metric">
                           最近 {Math.min(15, series.length)} 次
                         </span>
@@ -493,89 +713,50 @@ export function ServiceDetail({
                         <table className="checks-table">
                           <thead>
                             <tr>
-                              <th>探测时间</th>
+                              <th>检测时间</th>
                               <th>状态</th>
                               <th>状态码</th>
                               <th>响应耗时</th>
-                              <th>来源</th>
                             </tr>
                           </thead>
                           <tbody>
                             {series.length === 0 ? (
                               <tr>
                                 <td
-                                  colSpan={5}
+                                  colSpan={4}
                                   style={{ textAlign: "center", color: "var(--text-tertiary)" }}
                                 >
-                                  暂无探测记录
+                                  暂无检测记录
                                 </td>
                               </tr>
                             ) : (
-                              series.slice(0, 15).map((row) => (
-                                <tr key={row.id}>
-                                  <td className="metric">{formatFullDateTime(row.checkedAt)}</td>
-                                  <td>
-                                    <span className={`status-indicator is-${row.status}`}>
-                                      <span className="status-dot" />
-                                      <span>{statusLabel(row.status)}</span>
-                                    </span>
-                                  </td>
-                                  <td className="metric">
-                                    {row.code !== null ? `HTTP ${row.code}` : "—"}
-                                  </td>
-                                  <td className="metric">
-                                    {row.latencyMs !== null ? `${row.latencyMs} ms` : "—"}
-                                  </td>
-                                  <td className="metric">
-                                    {row.colo ? (
-                                      row.colo
-                                    ) : row.hash ? (
-                                      <a
-                                        href={`${repoUrl}/commit/${row.hash}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                      >
-                                        {row.hash}
-                                      </a>
-                                    ) : (
-                                      "—"
-                                    )}
-                                  </td>
-                                </tr>
-                              ))
+                              series.slice(0, 15).map((row) => {
+                                const parts = formatDateParts(row.checkedAt);
+                                return (
+                                  <tr key={row.id}>
+                                    <td className="metric check-time-cell">
+                                      <span>{parts.date}</span>
+                                      <span className="check-time-sub">{parts.time}</span>
+                                    </td>
+                                    <td>
+                                      <span className={`status-indicator is-${row.status}`}>
+                                        <span className="status-dot" />
+                                        <span>{statusLabel(row.status)}</span>
+                                      </span>
+                                    </td>
+                                    <td className="metric">
+                                      {row.code !== null ? `HTTP ${row.code}` : "—"}
+                                    </td>
+                                    <td className="metric">
+                                      {row.latencyMs !== null ? `${row.latencyMs} ms` : "—"}
+                                    </td>
+                                  </tr>
+                                );
+                              })
                             )}
                           </tbody>
                         </table>
                       </div>
-                    </div>
-                  </div>
-
-                  <div className="detail-footer">
-                    <span className="detail-endpoint metric">
-                      监测目标：{activeService.monitorUrl}（预期{" "}
-                      {activeService.expectedStatusCodes.join("/")}）
-                    </span>
-                    <div className="detail-footer-actions">
-                      <a
-                        className="btn btn-secondary"
-                        href={`${repoUrl}/commits/master/history/${encodeURIComponent(
-                          activeService.slug
-                        )}.yml`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        监测历史
-                        <ArrowUpRight size={14} />
-                      </a>
-                      <a
-                        className="btn btn-primary"
-                        href={activeService.visitUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        访问服务
-                        <ArrowUpRight size={14} />
-                      </a>
                     </div>
                   </div>
                 </motion.div>

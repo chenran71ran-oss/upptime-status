@@ -6,7 +6,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Activity,
   Check,
-  Github,
   Moon,
   RefreshCw,
   Search,
@@ -23,7 +22,7 @@ import { ServiceDetail } from "./components/ServiceDetail";
 import { StatusBanner } from "./components/StatusBanner";
 import { useTheme } from "./hooks/useTheme";
 import { fetchStatus } from "./lib/api";
-import { computeFreshness, formatShortDateTime } from "./lib/metrics";
+import { computeFreshness } from "./lib/metrics";
 
 type NavView = "overview" | "incidents";
 type StatusFilter = "all" | "up" | "issue";
@@ -74,6 +73,7 @@ export function App() {
   const [sortMode, setSortMode] = useState<SortMode>("default");
   const [query, setQuery] = useState("");
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const [originOffset, setOriginOffset] = useState<{ x: number; y: number } | null>(null);
   const [routeInitialized, setRouteInitialized] = useState(false);
 
   const statusQuery = useQuery({
@@ -99,6 +99,7 @@ export function App() {
     const svcMatch = pathname.match(/^\/(?:history|services)\/([a-zA-Z0-9_-]+)/);
     if (svcMatch && data.services.some((s) => s.slug === svcMatch[1])) {
       setSelectedSlug(svcMatch[1]);
+      setOriginOffset(null);
     } else if (pathname.startsWith("/incident") || window.location.hash === "#incidents") {
       setView("incidents");
     }
@@ -112,16 +113,29 @@ export function App() {
       const svcMatch = pathname.match(/^\/(?:history|services)\/([a-zA-Z0-9_-]+)/);
       if (svcMatch) {
         setSelectedSlug(svcMatch[1]);
+        setOriginOffset(null);
       } else {
         setSelectedSlug(null);
-        if (pathname.startsWith("/incident")) setView("incidents");
+        if (pathname.startsWith("/incident")) {
+          setView("incidents");
+        } else {
+          setView("overview");
+        }
       }
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
-  const handleSelectService = useCallback((slug: string) => {
+  const handleSelectService = useCallback((slug: string, originRect?: DOMRect) => {
+    if (originRect && typeof window !== "undefined") {
+      setOriginOffset({
+        x: originRect.left + originRect.width / 2 - window.innerWidth / 2,
+        y: originRect.top + originRect.height / 2 - window.innerHeight / 2,
+      });
+    } else {
+      setOriginOffset(null);
+    }
     setSelectedSlug(slug);
     try {
       window.history.pushState({ slug }, "", `/history/${encodeURIComponent(slug)}`);
@@ -133,7 +147,10 @@ export function App() {
   const handleCloseDetail = useCallback(() => {
     setSelectedSlug(null);
     try {
-      if (window.location.pathname.startsWith("/history/") || window.location.pathname.startsWith("/services/")) {
+      if (
+        window.location.pathname.startsWith("/history/") ||
+        window.location.pathname.startsWith("/services/")
+      ) {
         window.history.pushState({}, "", "/");
       }
     } catch {
@@ -231,6 +248,7 @@ export function App() {
   );
 
   const barMode: BarMode = useHeartbeatBars ? "heartbeat" : period;
+  const highFreq = (data?.intervalSeconds ?? 86400) <= 1800;
 
   const hasExtraFilter =
     statusFilter !== "all" || sortMode !== "default" || useHeartbeatBars || showMinMax;
@@ -254,14 +272,6 @@ export function App() {
     label: p.shortLabel,
   }));
 
-  const timezone = useMemo(() => {
-    try {
-      return Intl.DateTimeFormat().resolvedOptions().timeZone || "Local";
-    } catch {
-      return "Local";
-    }
-  }, []);
-
   return (
     <MotionConfig reducedMotion="user">
       <Tooltip.Provider delayDuration={250}>
@@ -281,12 +291,7 @@ export function App() {
                 <span className="brand-mark" aria-hidden="true">
                   <Activity size={17} strokeWidth={2.3} />
                 </span>
-                <span className="brand-text">
-                  <span className="brand-title">{data?.site.name || "服务状态"}</span>
-                  <span className="brand-sub metric">
-                    {data?.site.cname || "status.chenran71ran.cc"}
-                  </span>
-                </span>
+                <span className="brand-title">{data?.site.name || "服务状态"}</span>
               </a>
 
               <div className="topbar-nav-wrap">
@@ -301,7 +306,7 @@ export function App() {
 
               <div className="topbar-actions">
                 <TooltipIconButton
-                  label="立即刷新状态"
+                  label="刷新状态"
                   spinning={statusQuery.isFetching}
                   onClick={() => statusQuery.refetch()}
                 >
@@ -318,82 +323,50 @@ export function App() {
                     <Moon size={15} strokeWidth={2} />
                   )}
                 </TooltipIconButton>
-
-                <Tooltip.Root delayDuration={250}>
-                  <Tooltip.Trigger asChild>
-                    <a
-                      className="icon-btn"
-                      href={data?.repo.url || "https://github.com/chenran71ran-oss/upptime-status"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="查看 GitHub 监测仓库"
-                    >
-                      <Github size={15} strokeWidth={2} />
-                    </a>
-                  </Tooltip.Trigger>
-                  <Tooltip.Portal>
-                    <Tooltip.Content className="radix-tooltip" sideOffset={6}>
-                      GitHub 监测仓库
-                    </Tooltip.Content>
-                  </Tooltip.Portal>
-                </Tooltip.Root>
               </div>
             </div>
           </header>
 
           <main className="container main-content">
-            {/* Hero Header + Period Switch */}
-            <section className="hero">
-              <div className="hero-copy">
-                <h1 className="hero-title">{data?.site.introTitle || "服务运行概览"}</h1>
-                <p className="hero-desc">
-                  {data?.site.introMessage ||
-                    "查看各项服务的可用率、响应时间和故障记录。检测以服务入口或健康检查接口的响应为准，不涵盖登录后的功能。"}
-                </p>
-              </div>
-              <div className="hero-controls">
-                <SegmentedControl
-                  options={periodOptions}
-                  value={period}
-                  onChange={(next) => {
-                    setPeriod(next);
-                    setUseHeartbeatBars(false);
-                  }}
-                  layoutId="hero-period-pill"
-                  ariaLabel="统计周期"
-                  size="sm"
-                />
-              </div>
-            </section>
-
-            {/* Loading / Error / Content */}
             {statusQuery.isPending && !data ? (
               <div className="empty-card">
                 <p className="empty-title">正在读取服务状态…</p>
               </div>
             ) : statusQuery.isError && !data ? (
               <div className="empty-card">
-                <p className="empty-title">无法获取监控数据</p>
-                <p className="empty-sub metric">{(statusQuery.error as Error)?.message}</p>
+                <p className="empty-title">暂时无法获取服务状态</p>
+                <p className="empty-sub">请稍后重试刷新页面。</p>
                 <button
                   type="button"
                   className="btn btn-primary"
                   onClick={() => statusQuery.refetch()}
                 >
-                  重试
+                  重新加载
                 </button>
               </div>
             ) : data ? (
               <>
-                <StatusBanner
-                  data={data}
-                  freshness={freshness}
-                  period={period}
-                  onJumpIncidents={() => setView("incidents")}
-                />
-
                 {view === "overview" ? (
                   <>
+                    <StatusBanner
+                      data={data}
+                      freshness={freshness}
+                      period={period}
+                      onJumpIncidents={() => setView("incidents")}
+                    >
+                      <SegmentedControl
+                        options={periodOptions}
+                        value={period}
+                        onChange={(next) => {
+                          setPeriod(next);
+                          setUseHeartbeatBars(false);
+                        }}
+                        layoutId="hero-period-pill"
+                        ariaLabel="统计周期"
+                        size="sm"
+                      />
+                    </StatusBanner>
+
                     {/* Clean Toolbar */}
                     <div className="toolbar">
                       <div className="search-wrap">
@@ -402,7 +375,7 @@ export function App() {
                           ref={searchRef}
                           type="search"
                           className="search-input"
-                          placeholder="搜索服务名称、域名或分组…"
+                          placeholder="搜索服务或分组"
                           value={query}
                           onChange={(e) => setQuery(e.target.value)}
                           aria-label="搜索服务"
@@ -467,7 +440,7 @@ export function App() {
                                 className="dropdown-item"
                                 onSelect={() => setUseHeartbeatBars(true)}
                               >
-                                <span>实时心跳（最近 36 次）</span>
+                                <span>{highFreq ? "最近 36 次检测" : "最近检测记录"}</span>
                                 {useHeartbeatBars && (
                                   <span className="dropdown-check">
                                     <Check size={14} />
@@ -494,7 +467,7 @@ export function App() {
                                 [
                                   ["all", "全部状态"],
                                   ["up", "仅看正常"],
-                                  ["issue", "仅看异常 / 降级"],
+                                  ["issue", "仅看异常 / 较慢"],
                                 ] as const
                               ).map(([val, lbl]) => (
                                 <DropdownMenu.Item
@@ -567,6 +540,7 @@ export function App() {
                               service={service}
                               period={period}
                               barMode={barMode}
+                              intervalSeconds={data.intervalSeconds}
                               showMinMax={showMinMax}
                               onSelect={handleSelectService}
                             />
@@ -584,56 +558,21 @@ export function App() {
                     )}
                   </>
                 ) : (
-                  <IncidentTimeline
-                    incidents={data.incidents}
-                    issuesUrl={data.repo.issuesUrl}
-                  />
+                  <IncidentTimeline incidents={data.incidents} />
                 )}
 
                 <ServiceDetail
                   service={selectedService}
                   source={data.source}
-                  repoUrl={data.repo.url}
+                  intervalSeconds={data.intervalSeconds}
                   incidents={data.incidents}
                   initialPeriod={period}
+                  originOffset={originOffset}
                   onClose={handleCloseDetail}
                 />
               </>
             ) : null}
           </main>
-
-          {/* Simplified Footer (no duplicate controls) */}
-          <footer className="footer">
-            <div className="container footer-inner">
-              <div className="footer-group">
-                <a
-                  href={data?.repo.url || "https://github.com/chenran71ran-oss/upptime-status"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  监测数据仓库
-                </a>
-                <span className="footer-dot" aria-hidden="true">·</span>
-                <a href="/data/status.json" target="_blank" rel="noopener noreferrer">
-                  V2 静态快照
-                </a>
-                {data && (
-                  <>
-                    <span className="footer-dot" aria-hidden="true">·</span>
-                    <span className="metric">
-                      快照生成 {formatShortDateTime(freshness.generatedAt)} · 页面获取{" "}
-                      {formatShortDateTime(freshness.fetchedAt)}
-                    </span>
-                  </>
-                )}
-              </div>
-              <div className="footer-group metric">
-                <span>每 5 分钟自动轮询</span>
-                <span className="footer-dot" aria-hidden="true">·</span>
-                <span>{timezone}</span>
-              </div>
-            </div>
-          </footer>
         </div>
       </Tooltip.Provider>
     </MotionConfig>

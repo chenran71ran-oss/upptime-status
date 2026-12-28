@@ -1,7 +1,13 @@
 import type { BarMode, HeartbeatSample, PeriodKey, TimelineBucket } from "@shared/contracts";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { formatFullDateTime, statusLabel } from "../lib/metrics";
+import {
+  formatBucketRange,
+  formatFullDateTime,
+  formatLocalMonthDay,
+  formatShortDateTime,
+  statusLabel,
+} from "../lib/metrics";
 import { springs } from "../lib/motion";
 
 interface HeartbeatBarProps {
@@ -9,7 +15,9 @@ interface HeartbeatBarProps {
   timelines: Record<PeriodKey, TimelineBucket[]>;
   heartbeats: HeartbeatSample[];
   startTime: string | null;
+  intervalSeconds: number;
   serviceName: string;
+  showHttpCode?: boolean;
   compactAxis?: boolean;
 }
 
@@ -23,27 +31,33 @@ interface BarDatum {
   lastCode: number | null;
   sampleCount: number;
   expectedSamples: number;
-  colo?: string | null;
+  startAt: string;
+  endAt: string;
 }
 
-function buildHeartbeatBars(heartbeats: HeartbeatSample[]): BarDatum[] {
+function buildHeartbeatBars(heartbeats: HeartbeatSample[], highFreq: boolean): BarDatum[] {
   const TARGET = 36;
   const chronological = [...heartbeats].slice(0, TARGET).reverse();
-  const padCount = Math.max(0, TARGET - chronological.length);
   const bars: BarDatum[] = [];
 
-  for (let i = 0; i < padCount; i++) {
-    bars.push({
-      id: `hb-pad-${i}`,
-      status: "unmonitored",
-      rangeLabel: "历史探测槽位",
-      uptimePct: null,
-      avgMs: null,
-      maxMs: null,
-      lastCode: null,
-      sampleCount: 0,
-      expectedSamples: 0,
-    });
+  // Only pad up to 36 slots in high-frequency Worker mode; in daily static mode show real recorded checks
+  if (highFreq && chronological.length < TARGET) {
+    const padCount = TARGET - chronological.length;
+    for (let i = 0; i < padCount; i++) {
+      bars.push({
+        id: `hb-pad-${i}`,
+        status: "unmonitored",
+        rangeLabel: "暂无记录",
+        uptimePct: null,
+        avgMs: null,
+        maxMs: null,
+        lastCode: null,
+        sampleCount: 0,
+        expectedSamples: 0,
+        startAt: "",
+        endAt: "",
+      });
+    }
   }
 
   for (const h of chronological) {
@@ -51,13 +65,14 @@ function buildHeartbeatBars(heartbeats: HeartbeatSample[]): BarDatum[] {
       id: h.id,
       status: h.status === "unknown" ? "gap" : h.status,
       rangeLabel: formatFullDateTime(h.checkedAt),
-      uptimePct: h.status === "down" ? 0 : h.status === "up" ? 100 : 50,
+      uptimePct: h.status === "down" ? 0 : h.status === "up" ? 100 : h.status === "degraded" ? 50 : null,
       avgMs: h.latencyMs,
       maxMs: h.latencyMs,
       lastCode: h.code,
       sampleCount: 1,
       expectedSamples: 1,
-      colo: h.colo,
+      startAt: h.checkedAt,
+      endAt: h.checkedAt,
     });
   }
   return bars;
@@ -68,30 +83,36 @@ export function HeartbeatBar({
   timelines,
   heartbeats,
   startTime,
+  intervalSeconds,
   serviceName,
+  showHttpCode = false,
   compactAxis = true,
 }: HeartbeatBarProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
   const [tooltipX, setTooltipX] = useState(0);
 
+  const highFreq = intervalSeconds > 0 && intervalSeconds <= 1800;
+
   const bars: BarDatum[] = useMemo(() => {
     if (mode === "heartbeat") {
-      return buildHeartbeatBars(heartbeats);
+      return buildHeartbeatBars(heartbeats, highFreq);
     }
     const list = timelines[mode] || timelines.month || [];
     return list.map((b) => ({
       id: b.id,
       status: b.status,
-      rangeLabel: b.rangeLabel,
+      rangeLabel: formatBucketRange(b),
       uptimePct: b.uptimePct,
       avgMs: b.avgMs,
       maxMs: b.maxMs,
       lastCode: b.lastCode,
       sampleCount: b.sampleCount,
       expectedSamples: b.expectedSamples,
+      startAt: b.startAt,
+      endAt: b.endAt,
     }));
-  }, [mode, timelines, heartbeats]);
+  }, [mode, timelines, heartbeats, highFreq]);
 
   const updatePointerAtClientX = useCallback(
     (clientX: number) => {
@@ -102,7 +123,7 @@ export function HeartbeatBar({
       const idx = Math.min(bars.length - 1, Math.max(0, Math.floor((relX / rect.width) * bars.length)));
       setActiveIdx(idx);
 
-      const tooltipWidth = 220;
+      const tooltipWidth = Math.min(220, rect.width);
       const barCenter = ((idx + 0.5) / bars.length) * rect.width;
       const clampedX = Math.min(
         Math.max(0, barCenter - tooltipWidth / 2),
@@ -115,29 +136,51 @@ export function HeartbeatBar({
 
   const activeBar = activeIdx !== null ? bars[activeIdx] : null;
 
+  const formatDayAxisLabel = (iso: string): string => {
+    const ms = Date.parse(iso);
+    if (!Number.isFinite(ms)) return "—";
+    const aligned = iso.endsWith("T00:00:00.000Z")
+      ? new Date(ms + 12 * 3600_000).toISOString()
+      : iso;
+    return formatLocalMonthDay(aligned);
+  };
+
   const axisLeft = useMemo(() => {
     if (mode === "heartbeat") {
       const count = heartbeats.length;
-      return count > 0 ? `近 ${count} 次探测` : "暂无探测";
+      return count > 0 ? `近 ${Math.min(36, count)} 次检测` : "暂无记录";
     }
-    const list = timelines[mode] || [];
-    if (!list.length) return "—";
-    if (mode === "day") return "24 小时前";
+    if (bars.length === 0) return "—";
+    if (mode === "day") {
+      return highFreq ? "24 小时前" : `近 24 小时 · ${bars.reduce((s, b) => s + b.sampleCount, 0)} 次检测`;
+    }
     if (mode === "week") return "7 天前";
     if (mode === "month") {
-      const monitored = list.filter((b) => b.status !== "unmonitored").length;
-      if (monitored < 30 && startTime) {
-        const d = new Date(startTime);
-        return `始于 ${d.getMonth() + 1}月${d.getDate()}日`;
+      const monitored = bars.filter((b) => b.status !== "unmonitored").length;
+      if (monitored < bars.length && startTime) {
+        return `始于 ${formatDayAxisLabel(startTime)}`;
       }
-      return list[0].label;
+      return formatDayAxisLabel(bars[0].startAt);
     }
-    if (mode === "year") return "52 周前";
-    return list[0].label;
-  }, [mode, timelines, heartbeats.length, startTime]);
+    if (mode === "year") {
+      return bars.length >= 50 ? "52 周前" : `始于 ${formatDayAxisLabel(bars[0].startAt)}`;
+    }
+    return formatDayAxisLabel(bars[0].startAt);
+  }, [mode, bars, heartbeats.length, startTime, highFreq]);
 
-  const axisRight = mode === "heartbeat" ? "最新" : mode === "day" ? "现在" : "今天";
+  const axisRight =
+    mode === "heartbeat"
+      ? "最新"
+      : mode === "day"
+      ? highFreq
+        ? "现在"
+        : bars[bars.length - 1]?.startAt
+        ? formatShortDateTime(bars[bars.length - 1].startAt)
+        : "现在"
+      : "今天";
+
   const isDense = bars.length > 34;
+  const isSparse = bars.length <= 2;
 
   const dotColor =
     activeBar?.status === "up"
@@ -185,10 +228,7 @@ export function HeartbeatBar({
             <div className="hb-tt-range metric">{activeBar.rangeLabel}</div>
             <div className="hb-tt-status">
               <span className="hb-tt-status-left">
-                <span
-                  className="status-dot"
-                  style={{ background: dotColor }}
-                />
+                <span className="status-dot" style={{ background: dotColor }} />
                 <span>{statusLabel(activeBar.status)}</span>
               </span>
               {activeBar.uptimePct !== null && (
@@ -204,13 +244,17 @@ export function HeartbeatBar({
             ) : activeBar.status === "gap" ? (
               <div className="hb-tt-rows">
                 <span>说明</span>
-                <strong>该时段无采样落盘</strong>
-                <span>探测覆盖</span>
-                <strong className="metric">0/{activeBar.expectedSamples || 1}</strong>
+                <strong>该时段暂无检测记录</strong>
+                {activeBar.expectedSamples > 0 && (
+                  <>
+                    <span>检测覆盖</span>
+                    <strong className="metric">0/{activeBar.expectedSamples}</strong>
+                  </>
+                )}
               </div>
             ) : (
               <div className="hb-tt-rows">
-                <span>{mode === "heartbeat" ? "响应耗时" : "平均响应"}</span>
+                <span>{mode === "heartbeat" || activeBar.sampleCount === 1 ? "响应耗时" : "平均响应"}</span>
                 <strong className="metric">
                   {activeBar.avgMs !== null ? `${activeBar.avgMs} ms` : "—"}
                 </strong>
@@ -220,7 +264,7 @@ export function HeartbeatBar({
                     <strong className="metric">{activeBar.maxMs} ms</strong>
                   </>
                 )}
-                {activeBar.lastCode !== null && (
+                {showHttpCode && activeBar.lastCode !== null && (
                   <>
                     <span>状态码</span>
                     <strong className="metric">HTTP {activeBar.lastCode}</strong>
@@ -228,16 +272,10 @@ export function HeartbeatBar({
                 )}
                 {mode !== "heartbeat" && activeBar.expectedSamples > 0 && (
                   <>
-                    <span>探测覆盖</span>
+                    <span>检测次数</span>
                     <strong className="metric">
                       {activeBar.sampleCount}/{activeBar.expectedSamples}
                     </strong>
-                  </>
-                )}
-                {activeBar.colo && (
-                  <>
-                    <span>探测节点</span>
-                    <strong className="metric">{activeBar.colo}</strong>
                   </>
                 )}
               </div>
@@ -246,26 +284,51 @@ export function HeartbeatBar({
         )}
       </AnimatePresence>
 
-      <div
-        className={`hb-track ${isDense ? "is-dense" : ""} ${activeIdx !== null ? "has-active" : ""}`}
-        style={{ gridTemplateColumns: `repeat(${bars.length}, minmax(0, 1fr))` }}
-        role="img"
-        aria-label={`${serviceName} 运行状态柱形图`}
-      >
-        {bars.map((bar, idx) => {
-          const isActive = activeIdx === idx;
-          const isNeighbor = activeIdx !== null && Math.abs(activeIdx - idx) === 1;
-          return (
-            <span
+      {isSparse && bars.length > 0 ? (
+        <div
+          className="hb-single-row"
+          role="img"
+          aria-label={`${serviceName} 近 24 小时检测记录`}
+        >
+          {bars.map((bar, idx) => (
+            <div
               key={bar.id}
-              className={`hb-bar is-${bar.status} ${isActive ? "is-active" : ""} ${
-                isNeighbor ? "is-neighbor" : ""
-              }`}
+              className={`hb-single-pill is-${bar.status} ${activeIdx === idx ? "is-active" : ""}`}
               onPointerEnter={(e) => updatePointerAtClientX(e.clientX)}
-            />
-          );
-        })}
-      </div>
+            >
+              <span className="hb-single-bar" aria-hidden="true" />
+              <span className="hb-single-text">
+                {bar.status === "gap"
+                  ? "暂无检测记录"
+                  : `${statusLabel(bar.status)}${bar.avgMs !== null ? ` · ${bar.avgMs} ms` : ""}`}
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div
+          className={`hb-track ${isDense ? "is-dense" : ""} ${
+            bars.length <= 10 ? "is-wide" : ""
+          } ${activeIdx !== null ? "has-active" : ""}`}
+          style={{ gridTemplateColumns: `repeat(${Math.max(1, bars.length)}, minmax(0, 1fr))` }}
+          role="img"
+          aria-label={`${serviceName} 运行状态柱形图`}
+        >
+          {bars.map((bar, idx) => {
+            const isActive = activeIdx === idx;
+            const isNeighbor = activeIdx !== null && Math.abs(activeIdx - idx) === 1;
+            return (
+              <span
+                key={bar.id}
+                className={`hb-bar is-${bar.status} ${isActive ? "is-active" : ""} ${
+                  isNeighbor ? "is-neighbor" : ""
+                }`}
+                onPointerEnter={(e) => updatePointerAtClientX(e.clientX)}
+              />
+            );
+          })}
+        </div>
+      )}
 
       {compactAxis && (
         <div className="hb-axis metric">

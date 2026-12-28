@@ -1,5 +1,5 @@
 import type { BarMode, PeriodKey, StatusServiceV2 } from "@shared/contracts";
-import { ArrowUpRight, Globe } from "lucide-react";
+import { Globe } from "lucide-react";
 import { motion } from "motion/react";
 import { getLatencyTone, statusLabel } from "../lib/metrics";
 import { springs, transitions } from "../lib/motion";
@@ -18,14 +18,16 @@ interface ServiceCardProps {
   service: StatusServiceV2;
   period: PeriodKey;
   barMode: BarMode;
+  intervalSeconds: number;
   showMinMax: boolean;
-  onSelect: (slug: string) => void;
+  onSelect: (slug: string, originRect?: DOMRect) => void;
 }
 
 export function ServiceCard({
   service,
   period,
   barMode,
+  intervalSeconds,
   showMinMax,
   onSelect,
 }: ServiceCardProps) {
@@ -47,11 +49,11 @@ export function ServiceCard({
       role="button"
       tabIndex={0}
       aria-label={`查看 ${service.name} 监控详情`}
-      onClick={() => onSelect(service.slug)}
+      onClick={(e) => onSelect(service.slug, e.currentTarget.getBoundingClientRect())}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          onSelect(service.slug);
+          onSelect(service.slug, e.currentTarget.getBoundingClientRect());
         }
       }}
     >
@@ -73,25 +75,8 @@ export function ServiceCard({
             )}
           </span>
           <div className="card-titles">
-            <div className="card-name-row">
-              <h2 className="card-name">{service.name}</h2>
-              <a
-                className="card-ext"
-                href={service.visitUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={`访问 ${service.hostname}`}
-                aria-label={`访问 ${service.name}`}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <ArrowUpRight size={14} strokeWidth={2} />
-              </a>
-            </div>
-            <div className="card-sub">
-              <span>{service.groupLabel}</span>
-              <span> · </span>
-              <span className="metric">{service.hostname}</span>
-            </div>
+            <h2 className="card-name">{service.name}</h2>
+            <div className="card-sub">{service.groupLabel}</div>
           </div>
         </div>
 
@@ -124,9 +109,6 @@ export function ServiceCard({
               className={`latency-val is-${latencyTone}`}
             />
           )}
-          {service.lastCheck.code !== null && (
-            <span className="http-code-text metric">HTTP {service.lastCheck.code}</span>
-          )}
         </div>
       </div>
 
@@ -135,7 +117,9 @@ export function ServiceCard({
         timelines={service.timelines}
         heartbeats={service.heartbeats}
         startTime={service.startTime}
+        intervalSeconds={intervalSeconds}
         serviceName={service.name}
+        showHttpCode={false}
       />
     </motion.article>
   );

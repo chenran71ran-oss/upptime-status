@@ -14,6 +14,7 @@ interface StatusBannerProps {
   freshness: DataFreshness;
   period: PeriodKey;
   onJumpIncidents: () => void;
+  children: React.ReactNode;
 }
 
 export function StatusBanner({
@@ -21,32 +22,47 @@ export function StatusBanner({
   freshness,
   period,
   onJumpIncidents,
+  children,
 }: StatusBannerProps) {
   const overview = computeOverviewMetrics(data.services, period);
-  const periodLabel = PERIOD_CONFIG.find((p) => p.key === period)?.label || "7 天";
+  const periodLabel = PERIOD_CONFIG.find((p) => p.key === period)?.label || "30 天";
   const openIncidents: IncidentV2[] = data.incidents.filter((i) => i.state === "open");
+  const isStale = freshness.level !== "fresh";
 
+  // Priority:
+  // 1. Active outage / degradation is always surfaced immediately
+  // 2. Stale data takes priority over a reassuring green "all operational" headline
+  // 3. Unknown statuses are never disguised as operational
   let headline = `${overview.total} 项服务运行正常`;
+  let subPrefix = "";
+
   if (overview.downCount > 0) {
-    headline = `${overview.downCount} 项服务出现中断（${overview.upCount}/${overview.total} 正常）`;
+    headline = `${overview.downCount} 项服务中断`;
+    if (overview.upCount > 0) {
+      subPrefix = `其余 ${overview.upCount} 项运行正常 · `;
+    }
   } else if (overview.degradedCount > 0) {
-    headline = `${overview.degradedCount} 项服务性能下降（${overview.upCount}/${overview.total} 正常）`;
-  } else if (overview.unknownCount === overview.total && overview.total > 0) {
-    headline = "服务状态待确认";
+    headline = `${overview.degradedCount} 项服务响应较慢`;
+    if (overview.upCount > 0) {
+      subPrefix = `其余 ${overview.upCount} 项运行正常 · `;
+    }
+  } else if (isStale) {
+    headline = "监控数据更新延迟";
+  } else if (overview.unknownCount > 0 || overview.total === 0) {
+    headline =
+      overview.upCount > 0
+        ? `${overview.upCount} 项正常，${overview.unknownCount} 项待确认`
+        : "服务状态待确认";
   }
 
-  const isStale = freshness.level === "stale";
   const bannerCls =
     overview.overallStatus === "down"
       ? "is-down"
       : overview.overallStatus === "degraded"
       ? "is-degraded"
-      : isStale
+      : isStale || overview.unknownCount > 0
       ? "is-stale"
       : "is-operational";
-
-  const sourceTag =
-    data.source === "cloudflare-worker" ? "边缘实时采集" : "静态快照";
 
   return (
     <>
@@ -58,26 +74,13 @@ export function StatusBanner({
           </span>
 
           <div className="banner-copy">
-            <div className="banner-headline-row">
-              <span className="banner-headline">{headline}</span>
-              <span className="source-tag">{sourceTag}</span>
-            </div>
-
+            <h1 className="banner-headline">{headline}</h1>
             <div className={`banner-freshness ${isStale ? "is-stale" : ""}`}>
               <Clock size={12} strokeWidth={2} aria-hidden="true" />
-              {isStale ? (
-                <span>
-                  监控数据已延迟 · 最近一次成功采集于{" "}
-                  <span className="metric">{formatRelativeTime(freshness.lastCheckAt)}</span>
-                </span>
-              ) : (
-                <span>
-                  最近检测于{" "}
-                  <span className="metric">{formatRelativeTime(freshness.lastCheckAt)}</span>
-                  {" · "}
-                  <span>{data.probeLabel}</span>
-                </span>
-              )}
+              <span>
+                {subPrefix}
+                最近检测：{formatRelativeTime(freshness.lastCheckAt)}
+              </span>
             </div>
           </div>
         </div>
@@ -90,7 +93,7 @@ export function StatusBanner({
               suffix="%"
               className="banner-stat-value"
             />
-            <span className="banner-stat-label">{periodLabel}平均可用率</span>
+            <span className="banner-stat-label">{periodLabel}可用率</span>
           </div>
           <div className="banner-stat">
             <MetricNumber
@@ -98,33 +101,21 @@ export function StatusBanner({
               suffix=" ms"
               className="banner-stat-value"
             />
-            <span className="banner-stat-label">{periodLabel}平均响应</span>
+            <span className="banner-stat-label">平均响应</span>
           </div>
-          {overview.avgCoveragePct !== null && (
-            <div className="banner-stat">
-              <MetricNumber
-                value={overview.avgCoveragePct}
-                decimals={1}
-                suffix="%"
-                className="banner-stat-value"
-              />
-              <span className="banner-stat-label">采样覆盖率</span>
-            </div>
-          )}
         </div>
+
+        <div className="period-control">{children}</div>
       </section>
 
       {openIncidents.length > 0 && (
         <div className="incident-alert-strip" role="alert">
           <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
             <AlertTriangle size={15} strokeWidth={2} color="var(--warning)" />
-            <span>
-              <strong>当前有 {openIncidents.length} 条进行中的事件：</strong>
-              #{openIncidents[0].number} {openIncidents[0].title}
-            </span>
+            <span>{openIncidents.length} 起服务事件处理中</span>
           </div>
           <button type="button" className="btn btn-secondary" onClick={onJumpIncidents}>
-            查看事件时间线
+            查看事件
           </button>
         </div>
       )}

@@ -1,0 +1,20 @@
+{
+  "name": "status-monitor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:deploy": "npm run prepare:config && cf deploy --dry-run --no-provision",
+    "prepare:config": "node scripts.mjs",
+    "typecheck": "npm run prepare:config && cf workers types && tsc --noEmit",
+    "test": "npm run prepare:config && node --test test/*.test.mjs",
+    "preview": "npm run prepare:config && node preview.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "cf": "1.4.0",
+    "esbuild": "^0.27.0",
+    "miniflare": "5.20261217.1",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8"
+  }
+}

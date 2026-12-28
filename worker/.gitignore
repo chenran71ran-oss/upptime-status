@@ -1,0 +1,5 @@
+.cloudflare/
+.env*
+.dev.vars*
+src/targets.json
+dist/

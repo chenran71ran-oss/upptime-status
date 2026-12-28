@@ -519,11 +519,25 @@ export function ServiceDetail({
                       <span
                         className={`service-logo is-lg ${
                           activeService.iconFit === "cover" ? "is-cover" : ""
-                        }`}
+                        } ${activeService.slug === "it-tools" ? "has-dark-icon" : ""}`}
+                        data-slug={activeService.slug}
                         aria-hidden="true"
                       >
                         {activeService.iconUrl ? (
-                          <img src={activeService.iconUrl} alt="" />
+                          <>
+                            <img
+                              src={activeService.iconUrl}
+                              alt=""
+                              className={activeService.slug === "it-tools" ? "icon-light" : undefined}
+                            />
+                            {activeService.slug === "it-tools" && (
+                              <img
+                                src="/icons/it-tools-dark.png"
+                                alt=""
+                                className="icon-dark"
+                              />
+                            )}
+                          </>
                         ) : (
                           <Globe size={20} strokeWidth={1.8} />
                         )}

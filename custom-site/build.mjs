@@ -15,7 +15,7 @@ const SERVICE_META = {
   paperless: { groupId: "core", groupLabel: "核心服务", description: "学术文献归档、检索与分享系统", iconFit: "contain" },
   "ai-leader": { groupId: "core", groupLabel: "核心服务", description: "个人技术博客与文章归档站点", iconFit: "cover" },
   "cloud-mail": { groupId: "apps", groupLabel: "应用与媒体", description: "自建域名邮箱收发与路由服务", iconFit: "contain" },
-  emby: { groupId: "apps", groupLabel: "应用与媒体", description: "个人媒体库与在线影音门户", iconFit: "cover" },
+  emby: { groupId: "apps", groupLabel: "应用与媒体", description: "个人媒体库与在线影音门户", iconFit: "contain" },
   "github-radar": { groupId: "apps", groupLabel: "应用与媒体", description: "AI 开源项目趋势雷达与每日摘要", iconFit: "contain" },
   "it-tools": { groupId: "tools", groupLabel: "开发工具", description: "常用开发者编码与格式转换工具集", iconFit: "contain" },
   "omni-tools": { groupId: "tools", groupLabel: "开发工具", description: "轻量级纯前端多合一效率工具箱", iconFit: "contain" },
@@ -665,7 +665,7 @@ async function generateStatusData() {
 
     return {
       slug,
-      name: item.name,
+      name: rcSite.name || item.name,
       groupId: meta.groupId,
       groupLabel: meta.groupLabel,
       description: meta.description,

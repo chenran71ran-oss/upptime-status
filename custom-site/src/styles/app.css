@@ -690,6 +690,7 @@ textarea,
 }
 
 .service-logo {
+  position: relative;
   width: var(--logo-size, 40px);
   height: var(--logo-size, 40px);
   border-radius: 11px;
@@ -705,6 +706,28 @@ textarea,
 
 .service-logo.is-cover {
   padding: 0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.service-logo.is-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--icon-ring-cover);
+  pointer-events: none;
+}
+
+.service-logo[data-slug="json-crack"] {
+  background: transparent;
+}
+
+.service-logo[data-slug="emby"] {
+  padding: 3px;
+}
+
+.service-logo[data-slug="ai-leader"] {
+  padding: 2px 2px 0;
 }
 
 .service-logo.is-lg {
@@ -722,6 +745,22 @@ textarea,
 
 .service-logo.is-cover img {
   object-fit: cover;
+}
+
+.service-logo .icon-dark {
+  display: none;
+}
+
+[data-theme="dark"] .service-logo.has-dark-icon .icon-light {
+  display: none;
+}
+
+[data-theme="dark"] .service-logo.has-dark-icon .icon-dark {
+  display: block;
+}
+
+[data-theme="dark"] .service-logo[data-slug="paperless"] img {
+  filter: brightness(2.05) saturate(1.2);
 }
 
 .card-titles {

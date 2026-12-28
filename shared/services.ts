@@ -34,7 +34,7 @@ export const SERVICE_META: Record<string, ServicePresentationMeta> = {
     groupId: "apps",
     groupLabel: "应用与媒体",
     description: "个人媒体库与在线影音门户",
-    iconFit: "cover",
+    iconFit: "contain",
   },
   "github-radar": {
     groupId: "apps",

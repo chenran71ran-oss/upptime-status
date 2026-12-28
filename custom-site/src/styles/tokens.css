@@ -66,7 +66,8 @@
   --tooltip-border: rgba(255, 255, 255, 0.12);
 
   --icon-surface: #ffffff;
-  --icon-ring: rgba(0, 0, 0, 0.06);
+  --icon-ring: rgba(0, 0, 0, 0.065);
+  --icon-ring-cover: rgba(0, 0, 0, 0.085);
 
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -129,6 +130,7 @@
   --tooltip-text: #f5f5f7;
   --tooltip-border: rgba(255, 255, 255, 0.14);
 
-  --icon-surface: #f2f2f5;
-  --icon-ring: rgba(255, 255, 255, 0.12);
+  --icon-surface: #1e1f26;
+  --icon-ring: rgba(255, 255, 255, 0.09);
+  --icon-ring-cover: rgba(255, 255, 255, 0.14);
 }

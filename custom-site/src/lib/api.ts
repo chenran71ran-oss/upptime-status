@@ -246,7 +246,15 @@ export async function fetchStatus(signal?: AbortSignal): Promise<StatusResponseV
             latestWorkerCheckMs = Math.max(latestWorkerCheckMs ?? 0, ts);
           }
         }
-        return json;
+        // Gracefully normalize legacy emby.jpg path during Worker snapshot cutover
+        return {
+          ...json,
+          services: json.services.map((s) =>
+            s.slug === "emby" && s.iconUrl === "/icons/emby.jpg"
+              ? { ...s, iconUrl: "/icons/emby.png", iconFit: "contain" as const }
+              : s
+          ),
+        };
       }
       workerError = new Error("状态接口返回结构不符合 V2 契约");
     } else if (apiRes.status >= 500) {

@@ -60,16 +60,31 @@ export function ServiceCard({
       <div className="card-header">
         <div className="card-identity">
           <span
-            className={`service-logo ${service.iconFit === "cover" ? "is-cover" : ""}`}
+            className={`service-logo ${service.iconFit === "cover" ? "is-cover" : ""} ${
+              service.slug === "it-tools" ? "has-dark-icon" : ""
+            }`}
+            data-slug={service.slug}
             aria-hidden="true"
           >
             {service.iconUrl ? (
-              <img
-                src={service.iconUrl}
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
+              <>
+                <img
+                  src={service.iconUrl}
+                  alt=""
+                  className={service.slug === "it-tools" ? "icon-light" : undefined}
+                  loading="lazy"
+                  decoding="async"
+                />
+                {service.slug === "it-tools" && (
+                  <img
+                    src="/icons/it-tools-dark.png"
+                    alt=""
+                    className="icon-dark"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+              </>
             ) : (
               <Globe size={18} strokeWidth={1.8} />
             )}

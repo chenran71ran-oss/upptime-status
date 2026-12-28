@@ -12,27 +12,27 @@ sites:
     url: https://home.chenran71ran.cc/
     expectedStatusCodes: [200, 302]
     maxRedirects: 0
-  - name: Paperless 文献库
+  - name: PaperLess
     slug: paperless
     url: https://paperless.chenran71ran.cc/api/health
     expectedStatusCodes: [200]
     maxRedirects: 0
-  - name: AI Leader 博客
+  - name: AIbrog
     slug: ai-leader
     url: https://aileader.chenran71ran.cc/
     expectedStatusCodes: [200, 302]
     maxRedirects: 0
-  - name: Cloud Mail 邮箱
+  - name: Cloud Mail
     slug: cloud-mail
     url: https://mail.chenran71ran.cc/api/setting/websiteConfig
     expectedStatusCodes: [200]
     maxRedirects: 0
-  - name: Emby 影音
+  - name: emby
     slug: emby
     url: https://emby.chenran71ran.cc/
     expectedStatusCodes: [200]
     maxRedirects: 0
-  - name: GitHub Radar
+  - name: GIT Bot
     slug: github-radar
     url: https://radar.chenran71ran.cc/
     expectedStatusCodes: [200, 401]

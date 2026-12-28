@@ -1,0 +1,4318 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-28T02:38:06.241Z",
+  "lastCheckAt": "2026-12-27T02:29:29.395Z",
+  "repo": {
+    "owner": "chenran71ran-oss",
+    "name": "upptime-status",
+    "url": "https://github.com/chenran71ran-oss/upptime-status",
+    "issuesUrl": "https://github.com/chenran71ran-oss/upptime-status/issues",
+    "rawSummaryUrl": "https://raw.githubusercontent.com/chenran71ran-oss/upptime-status/master/history/summary.json",
+    "apiIssuesUrl": "https://api.github.com/repos/chenran71ran-oss/upptime-status/issues?state=all&per_page=30"
+  },
+  "site": {
+    "cname": "status.chenran71ran.cc",
+    "name": "服务状态",
+    "introTitle": "服务运行概览",
+    "introMessage": "查看各项服务的可用率、响应时间和故障记录。检测以服务入口或健康检查接口的响应为准，不涵盖登录后的功能。"
+  },
+  "services": [
+    {
+      "name": "Home Lab",
+      "slug": "home-lab",
+      "groupId": "core",
+      "groupLabel": "核心服务",
+      "description": "个人数字中枢与全站导航入口",
+      "hostname": "home.chenran71ran.cc",
+      "visitUrl": "https://home.chenran71ran.cc/",
+      "monitorUrl": "https://home.chenran71ran.cc/",
+      "isHealthEndpoint": false,
+      "status": "up",
+      "lastCode": 302,
+      "lastResponseTime": 94,
+      "lastUpdated": "2026-12-27T02:29:26.012Z",
+      "startTime": "2026-12-14T13:52:41.299Z",
+      "uptime": {
+        "day": "100.00%",
+        "week": "100.00%",
+        "month": "100.00%",
+        "year": "100.00%",
+        "all": "100.00%"
+      },
+      "time": {
+        "day": 88,
+        "week": 98,
+        "month": 113,
+        "year": 113,
+        "all": 113,
+        "min": 73,
+        "max": 164,
+        "p75": 140
+      },
+      "dailyMinutesDown": {},
+      "days": [
+        {
+          "date": "2026-11-28",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-11-29",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-11-30",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-01",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-02",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-03",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-04",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-05",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-06",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-07",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-08",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-09",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-10",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-11",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-12",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-13",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-14",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 164,
+          "minResponseTime": 164,
+          "maxResponseTime": 164,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-15",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 153,
+          "minResponseTime": 153,
+          "maxResponseTime": 153,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-16",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 131,
+          "minResponseTime": 131,
+          "maxResponseTime": 131,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-17",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 113,
+          "minResponseTime": 113,
+          "maxResponseTime": 113,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-18",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 94,
+          "minResponseTime": 94,
+          "maxResponseTime": 94,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-19",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 140,
+          "minResponseTime": 140,
+          "maxResponseTime": 140,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-20",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 103,
+          "minResponseTime": 103,
+          "maxResponseTime": 103,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-21",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 73,
+          "minResponseTime": 73,
+          "maxResponseTime": 73,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-22",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 94,
+          "minResponseTime": 94,
+          "maxResponseTime": 94,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-23",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 109,
+          "minResponseTime": 109,
+          "maxResponseTime": 109,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-24",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 142,
+          "minResponseTime": 142,
+          "maxResponseTime": 142,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-25",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 95,
+          "minResponseTime": 95,
+          "maxResponseTime": 95,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-26",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 82,
+          "minResponseTime": 82,
+          "maxResponseTime": 82,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-27",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 94,
+          "minResponseTime": 94,
+          "maxResponseTime": 94,
+          "lastCode": 302,
+          "checksCount": 1
+        }
+      ],
+      "checks": [
+        {
+          "hash": "42ed9b10",
+          "timestamp": "2026-12-27T02:29:26Z",
+          "date": "2026-12-27",
+          "status": "up",
+          "code": 302,
+          "responseTime": 94
+        },
+        {
+          "hash": "f3c6ef71",
+          "timestamp": "2026-12-26T02:55:48Z",
+          "date": "2026-12-26",
+          "status": "up",
+          "code": 302,
+          "responseTime": 82
+        },
+        {
+          "hash": "b3a99b0d",
+          "timestamp": "2026-12-25T03:01:30Z",
+          "date": "2026-12-25",
+          "status": "up",
+          "code": 302,
+          "responseTime": 95
+        },
+        {
+          "hash": "75b04789",
+          "timestamp": "2026-12-24T03:11:38Z",
+          "date": "2026-12-24",
+          "status": "up",
+          "code": 302,
+          "responseTime": 142
+        },
+        {
+          "hash": "025d8b83",
+          "timestamp": "2026-12-23T03:16:54Z",
+          "date": "2026-12-23",
+          "status": "up",
+          "code": 302,
+          "responseTime": 109
+        },
+        {
+          "hash": "240c1757",
+          "timestamp": "2026-12-22T03:52:26Z",
+          "date": "2026-12-22",
+          "status": "up",
+          "code": 302,
+          "responseTime": 94
+        },
+        {
+          "hash": "8a1fc296",
+          "timestamp": "2026-12-21T01:59:15Z",
+          "date": "2026-12-21",
+          "status": "up",
+          "code": 302,
+          "responseTime": 73
+        },
+        {
+          "hash": "15900011",
+          "timestamp": "2026-12-20T01:51:10Z",
+          "date": "2026-12-20",
+          "status": "up",
+          "code": 302,
+          "responseTime": 103
+        },
+        {
+          "hash": "3a8afc09",
+          "timestamp": "2026-12-19T02:00:48Z",
+          "date": "2026-12-19",
+          "status": "up",
+          "code": 302,
+          "responseTime": 140
+        },
+        {
+          "hash": "1c64c566",
+          "timestamp": "2026-12-18T02:11:12Z",
+          "date": "2026-12-18",
+          "status": "up",
+          "code": 302,
+          "responseTime": 94
+        },
+        {
+          "hash": "51b4ad00",
+          "timestamp": "2026-12-17T03:12:37Z",
+          "date": "2026-12-17",
+          "status": "up",
+          "code": 302,
+          "responseTime": 113
+        },
+        {
+          "hash": "91ec75c6",
+          "timestamp": "2026-12-16T10:11:07Z",
+          "date": "2026-12-16",
+          "status": "up",
+          "code": 302,
+          "responseTime": 131
+        },
+        {
+          "hash": "79b8c46f",
+          "timestamp": "2026-12-15T01:37:18Z",
+          "date": "2026-12-15",
+          "status": "up",
+          "code": 302,
+          "responseTime": 153
+        },
+        {
+          "hash": "8027665c",
+          "timestamp": "2026-12-14T13:52:41Z",
+          "date": "2026-12-14",
+          "status": "up",
+          "code": 302,
+          "responseTime": 164
+        }
+      ]
+    },
+    {
+      "name": "Paperless 文献库",
+      "slug": "paperless",
+      "groupId": "core",
+      "groupLabel": "核心服务",
+      "description": "学术文献归档、检索与分享系统",
+      "hostname": "paperless.chenran71ran.cc",
+      "visitUrl": "https://paperless.chenran71ran.cc/",
+      "monitorUrl": "https://paperless.chenran71ran.cc/api/health",
+      "isHealthEndpoint": true,
+      "status": "up",
+      "lastCode": 200,
+      "lastResponseTime": 130,
+      "lastUpdated": "2026-12-27T02:29:26.255Z",
+      "startTime": "2026-12-14T13:52:41.759Z",
+      "uptime": {
+        "day": "100.00%",
+        "week": "100.00%",
+        "month": "100.00%",
+        "year": "100.00%",
+        "all": "100.00%"
+      },
+      "time": {
+        "day": 129,
+        "week": 198,
+        "month": 193,
+        "year": 193,
+        "all": 193,
+        "min": 113,
+        "max": 316,
+        "p75": 248
+      },
+      "dailyMinutesDown": {},
+      "days": [
+        {
+          "date": "2026-11-28",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-11-29",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-11-30",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-01",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-02",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-03",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-04",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-05",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-06",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-07",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-08",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-09",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-10",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-11",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-12",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-13",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-14",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 168,
+          "minResponseTime": 168,
+          "maxResponseTime": 168,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-15",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 248,
+          "minResponseTime": 248,
+          "maxResponseTime": 248,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-16",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 159,
+          "minResponseTime": 159,
+          "maxResponseTime": 159,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-17",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 162,
+          "minResponseTime": 162,
+          "maxResponseTime": 162,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-18",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 113,
+          "minResponseTime": 113,
+          "maxResponseTime": 113,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-19",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 158,
+          "minResponseTime": 158,
+          "maxResponseTime": 158,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-20",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 299,
+          "minResponseTime": 299,
+          "maxResponseTime": 299,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-21",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 181,
+          "minResponseTime": 181,
+          "maxResponseTime": 181,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-22",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 254,
+          "minResponseTime": 254,
+          "maxResponseTime": 254,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-23",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 316,
+          "minResponseTime": 316,
+          "maxResponseTime": 316,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-24",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 231,
+          "minResponseTime": 231,
+          "maxResponseTime": 231,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-25",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 148,
+          "minResponseTime": 148,
+          "maxResponseTime": 148,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-26",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 128,
+          "minResponseTime": 128,
+          "maxResponseTime": 128,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-27",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 130,
+          "minResponseTime": 130,
+          "maxResponseTime": 130,
+          "lastCode": 200,
+          "checksCount": 1
+        }
+      ],
+      "checks": [
+        {
+          "hash": "a79a3ab9",
+          "timestamp": "2026-12-27T02:29:26Z",
+          "date": "2026-12-27",
+          "status": "up",
+          "code": 200,
+          "responseTime": 130
+        },
+        {
+          "hash": "d23fadc0",
+          "timestamp": "2026-12-26T02:55:48Z",
+          "date": "2026-12-26",
+          "status": "up",
+          "code": 200,
+          "responseTime": 128
+        },
+        {
+          "hash": "fa090809",
+          "timestamp": "2026-12-25T03:01:30Z",
+          "date": "2026-12-25",
+          "status": "up",
+          "code": 200,
+          "responseTime": 148
+        },
+        {
+          "hash": "4d6e02d4",
+          "timestamp": "2026-12-24T03:11:38Z",
+          "date": "2026-12-24",
+          "status": "up",
+          "code": 200,
+          "responseTime": 231
+        },
+        {
+          "hash": "3a02d5ab",
+          "timestamp": "2026-12-23T03:16:54Z",
+          "date": "2026-12-23",
+          "status": "up",
+          "code": 200,
+          "responseTime": 316
+        },
+        {
+          "hash": "52c1e332",
+          "timestamp": "2026-12-22T03:52:27Z",
+          "date": "2026-12-22",
+          "status": "up",
+          "code": 200,
+          "responseTime": 254
+        },
+        {
+          "hash": "e3da9611",
+          "timestamp": "2026-12-21T01:59:15Z",
+          "date": "2026-12-21",
+          "status": "up",
+          "code": 200,
+          "responseTime": 181
+        },
+        {
+          "hash": "8e9118c7",
+          "timestamp": "2026-12-20T01:51:11Z",
+          "date": "2026-12-20",
+          "status": "up",
+          "code": 200,
+          "responseTime": 299
+        },
+        {
+          "hash": "148b767e",
+          "timestamp": "2026-12-19T02:00:48Z",
+          "date": "2026-12-19",
+          "status": "up",
+          "code": 200,
+          "responseTime": 158
+        },
+        {
+          "hash": "71644677",
+          "timestamp": "2026-12-18T02:11:12Z",
+          "date": "2026-12-18",
+          "status": "up",
+          "code": 200,
+          "responseTime": 113
+        },
+        {
+          "hash": "6a1705ac",
+          "timestamp": "2026-12-17T03:12:37Z",
+          "date": "2026-12-17",
+          "status": "up",
+          "code": 200,
+          "responseTime": 162
+        },
+        {
+          "hash": "9be1b718",
+          "timestamp": "2026-12-16T10:11:07Z",
+          "date": "2026-12-16",
+          "status": "up",
+          "code": 200,
+          "responseTime": 159
+        },
+        {
+          "hash": "9fe2f0d2",
+          "timestamp": "2026-12-15T01:37:18Z",
+          "date": "2026-12-15",
+          "status": "up",
+          "code": 200,
+          "responseTime": 248
+        },
+        {
+          "hash": "ad6d0d6b",
+          "timestamp": "2026-12-14T13:52:41Z",
+          "date": "2026-12-14",
+          "status": "up",
+          "code": 200,
+          "responseTime": 168
+        }
+      ]
+    },
+    {
+      "name": "AI Leader 博客",
+      "slug": "ai-leader",
+      "groupId": "core",
+      "groupLabel": "核心服务",
+      "description": "个人技术博客与文章归档站点",
+      "hostname": "aileader.chenran71ran.cc",
+      "visitUrl": "https://aileader.chenran71ran.cc/",
+      "monitorUrl": "https://aileader.chenran71ran.cc/",
+      "isHealthEndpoint": false,
+      "status": "up",
+      "lastCode": 302,
+      "lastResponseTime": 110,
+      "lastUpdated": "2026-12-27T02:29:26.391Z",
+      "startTime": "2026-12-14T13:52:42.213Z",
+      "uptime": {
+        "day": "100.00%",
+        "week": "100.00%",
+        "month": "100.00%",
+        "year": "100.00%",
+        "all": "100.00%"
+      },
+      "time": {
+        "day": 84,
+        "week": 95,
+        "month": 103,
+        "year": 103,
+        "all": 103,
+        "min": 53,
+        "max": 169,
+        "p75": 141
+      },
+      "dailyMinutesDown": {},
+      "days": [
+        {
+          "date": "2026-11-28",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-11-29",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-11-30",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-01",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-02",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-03",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-04",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-05",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-06",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-07",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-08",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-09",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-10",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-11",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-12",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-13",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-14",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 169,
+          "minResponseTime": 169,
+          "maxResponseTime": 169,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-15",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 141,
+          "minResponseTime": 141,
+          "maxResponseTime": 141,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-16",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 114,
+          "minResponseTime": 114,
+          "maxResponseTime": 114,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-17",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 149,
+          "minResponseTime": 149,
+          "maxResponseTime": 149,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-18",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 53,
+          "minResponseTime": 53,
+          "maxResponseTime": 53,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-19",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 62,
+          "minResponseTime": 62,
+          "maxResponseTime": 62,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-20",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 87,
+          "minResponseTime": 87,
+          "maxResponseTime": 87,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-21",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 62,
+          "minResponseTime": 62,
+          "maxResponseTime": 62,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-22",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 78,
+          "minResponseTime": 78,
+          "maxResponseTime": 78,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-23",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 117,
+          "minResponseTime": 117,
+          "maxResponseTime": 117,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-24",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 145,
+          "minResponseTime": 145,
+          "maxResponseTime": 145,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-25",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 93,
+          "minResponseTime": 93,
+          "maxResponseTime": 93,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-26",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 57,
+          "minResponseTime": 57,
+          "maxResponseTime": 57,
+          "lastCode": 302,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-27",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 110,
+          "minResponseTime": 110,
+          "maxResponseTime": 110,
+          "lastCode": 302,
+          "checksCount": 1
+        }
+      ],
+      "checks": [
+        {
+          "hash": "2b1f15d4",
+          "timestamp": "2026-12-27T02:29:26Z",
+          "date": "2026-12-27",
+          "status": "up",
+          "code": 302,
+          "responseTime": 110
+        },
+        {
+          "hash": "3008dbca",
+          "timestamp": "2026-12-26T02:55:48Z",
+          "date": "2026-12-26",
+          "status": "up",
+          "code": 302,
+          "responseTime": 57
+        },
+        {
+          "hash": "3d79f13f",
+          "timestamp": "2026-12-25T03:01:30Z",
+          "date": "2026-12-25",
+          "status": "up",
+          "code": 302,
+          "responseTime": 93
+        },
+        {
+          "hash": "3129d3e8",
+          "timestamp": "2026-12-24T03:11:39Z",
+          "date": "2026-12-24",
+          "status": "up",
+          "code": 302,
+          "responseTime": 145
+        },
+        {
+          "hash": "faddb1db",
+          "timestamp": "2026-12-23T03:16:54Z",
+          "date": "2026-12-23",
+          "status": "up",
+          "code": 302,
+          "responseTime": 117
+        },
+        {
+          "hash": "852f750e",
+          "timestamp": "2026-12-22T03:52:27Z",
+          "date": "2026-12-22",
+          "status": "up",
+          "code": 302,
+          "responseTime": 78
+        },
+        {
+          "hash": "bbc7d098",
+          "timestamp": "2026-12-21T01:59:15Z",
+          "date": "2026-12-21",
+          "status": "up",
+          "code": 302,
+          "responseTime": 62
+        },
+        {
+          "hash": "f02a5bca",
+          "timestamp": "2026-12-20T01:51:11Z",
+          "date": "2026-12-20",
+          "status": "up",
+          "code": 302,
+          "responseTime": 87
+        },
+        {
+          "hash": "e2c0e81b",
+          "timestamp": "2026-12-19T02:00:48Z",
+          "date": "2026-12-19",
+          "status": "up",
+          "code": 302,
+          "responseTime": 62
+        },
+        {
+          "hash": "e20efcbc",
+          "timestamp": "2026-12-18T02:11:12Z",
+          "date": "2026-12-18",
+          "status": "up",
+          "code": 302,
+          "responseTime": 53
+        },
+        {
+          "hash": "083de7b3",
+          "timestamp": "2026-12-17T03:12:37Z",
+          "date": "2026-12-17",
+          "status": "up",
+          "code": 302,
+          "responseTime": 149
+        },
+        {
+          "hash": "455ef274",
+          "timestamp": "2026-12-16T10:11:08Z",
+          "date": "2026-12-16",
+          "status": "up",
+          "code": 302,
+          "responseTime": 114
+        },
+        {
+          "hash": "f58b3ae6",
+          "timestamp": "2026-12-15T01:37:18Z",
+          "date": "2026-12-15",
+          "status": "up",
+          "code": 302,
+          "responseTime": 141
+        },
+        {
+          "hash": "96b29fab",
+          "timestamp": "2026-12-14T13:52:42Z",
+          "date": "2026-12-14",
+          "status": "up",
+          "code": 302,
+          "responseTime": 169
+        }
+      ]
+    },
+    {
+      "name": "Cloud Mail 邮箱",
+      "slug": "cloud-mail",
+      "groupId": "apps",
+      "groupLabel": "应用与媒体",
+      "description": "自建域名邮箱收发与路由服务",
+      "hostname": "mail.chenran71ran.cc",
+      "visitUrl": "https://mail.chenran71ran.cc/",
+      "monitorUrl": "https://mail.chenran71ran.cc/api/setting/websiteConfig",
+      "isHealthEndpoint": true,
+      "status": "up",
+      "lastCode": 200,
+      "lastResponseTime": 596,
+      "lastUpdated": "2026-12-27T02:29:27.014Z",
+      "startTime": "2026-12-14T13:52:42.706Z",
+      "uptime": {
+        "day": "100.00%",
+        "week": "100.00%",
+        "month": "100.00%",
+        "year": "100.00%",
+        "all": "100.00%"
+      },
+      "time": {
+        "day": 564,
+        "week": 537,
+        "month": 542,
+        "year": 542,
+        "all": 542,
+        "min": 422,
+        "max": 686,
+        "p75": 615
+      },
+      "dailyMinutesDown": {},
+      "days": [
+        {
+          "date": "2026-11-28",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-11-29",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-11-30",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-01",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-02",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-03",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-04",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-05",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-06",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-07",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-08",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-09",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-10",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-11",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-12",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-13",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-14",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 615,
+          "minResponseTime": 615,
+          "maxResponseTime": 615,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-15",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 621,
+          "minResponseTime": 621,
+          "maxResponseTime": 621,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-16",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 442,
+          "minResponseTime": 442,
+          "maxResponseTime": 442,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-17",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 686,
+          "minResponseTime": 686,
+          "maxResponseTime": 686,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-18",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 487,
+          "minResponseTime": 487,
+          "maxResponseTime": 487,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-19",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 526,
+          "minResponseTime": 526,
+          "maxResponseTime": 526,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-20",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 459,
+          "minResponseTime": 459,
+          "maxResponseTime": 459,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-21",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 463,
+          "minResponseTime": 463,
+          "maxResponseTime": 463,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-22",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 572,
+          "minResponseTime": 572,
+          "maxResponseTime": 572,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-23",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 620,
+          "minResponseTime": 620,
+          "maxResponseTime": 620,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-24",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 554,
+          "minResponseTime": 554,
+          "maxResponseTime": 554,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-25",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 422,
+          "minResponseTime": 422,
+          "maxResponseTime": 422,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-26",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 531,
+          "minResponseTime": 531,
+          "maxResponseTime": 531,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-27",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 596,
+          "minResponseTime": 596,
+          "maxResponseTime": 596,
+          "lastCode": 200,
+          "checksCount": 1
+        }
+      ],
+      "checks": [
+        {
+          "hash": "f3ea5f06",
+          "timestamp": "2026-12-27T02:29:27Z",
+          "date": "2026-12-27",
+          "status": "up",
+          "code": 200,
+          "responseTime": 596
+        },
+        {
+          "hash": "ea417e72",
+          "timestamp": "2026-12-26T02:55:48Z",
+          "date": "2026-12-26",
+          "status": "up",
+          "code": 200,
+          "responseTime": 531
+        },
+        {
+          "hash": "4b3cad9e",
+          "timestamp": "2026-12-25T03:01:30Z",
+          "date": "2026-12-25",
+          "status": "up",
+          "code": 200,
+          "responseTime": 422
+        },
+        {
+          "hash": "d095f305",
+          "timestamp": "2026-12-24T03:11:39Z",
+          "date": "2026-12-24",
+          "status": "up",
+          "code": 200,
+          "responseTime": 554
+        },
+        {
+          "hash": "a2368eb1",
+          "timestamp": "2026-12-23T03:16:55Z",
+          "date": "2026-12-23",
+          "status": "up",
+          "code": 200,
+          "responseTime": 620
+        },
+        {
+          "hash": "168d9ea1",
+          "timestamp": "2026-12-22T03:52:28Z",
+          "date": "2026-12-22",
+          "status": "up",
+          "code": 200,
+          "responseTime": 572
+        },
+        {
+          "hash": "77627f5b",
+          "timestamp": "2026-12-21T01:59:16Z",
+          "date": "2026-12-21",
+          "status": "up",
+          "code": 200,
+          "responseTime": 463
+        },
+        {
+          "hash": "0ef5bab6",
+          "timestamp": "2026-12-20T01:51:12Z",
+          "date": "2026-12-20",
+          "status": "up",
+          "code": 200,
+          "responseTime": 459
+        },
+        {
+          "hash": "de936975",
+          "timestamp": "2026-12-19T02:00:49Z",
+          "date": "2026-12-19",
+          "status": "up",
+          "code": 200,
+          "responseTime": 526
+        },
+        {
+          "hash": "8d112201",
+          "timestamp": "2026-12-18T02:11:13Z",
+          "date": "2026-12-18",
+          "status": "up",
+          "code": 200,
+          "responseTime": 487
+        },
+        {
+          "hash": "3b092ac4",
+          "timestamp": "2026-12-17T03:12:38Z",
+          "date": "2026-12-17",
+          "status": "up",
+          "code": 200,
+          "responseTime": 686
+        },
+        {
+          "hash": "0824b743",
+          "timestamp": "2026-12-16T10:11:08Z",
+          "date": "2026-12-16",
+          "status": "up",
+          "code": 200,
+          "responseTime": 442
+        },
+        {
+          "hash": "18245c0d",
+          "timestamp": "2026-12-15T01:37:19Z",
+          "date": "2026-12-15",
+          "status": "up",
+          "code": 200,
+          "responseTime": 621
+        },
+        {
+          "hash": "b9c97a36",
+          "timestamp": "2026-12-14T13:52:43Z",
+          "date": "2026-12-14",
+          "status": "up",
+          "code": 200,
+          "responseTime": 615
+        }
+      ]
+    },
+    {
+      "name": "Emby 影音",
+      "slug": "emby",
+      "groupId": "apps",
+      "groupLabel": "应用与媒体",
+      "description": "个人媒体库与在线影音门户",
+      "hostname": "emby.chenran71ran.cc",
+      "visitUrl": "https://emby.chenran71ran.cc/",
+      "monitorUrl": "https://emby.chenran71ran.cc/",
+      "isHealthEndpoint": false,
+      "status": "up",
+      "lastCode": 200,
+      "lastResponseTime": 459,
+      "lastUpdated": "2026-12-27T02:29:27.499Z",
+      "startTime": "2026-12-14T13:52:43.603Z",
+      "uptime": {
+        "day": "100.00%",
+        "week": "100.00%",
+        "month": "100.00%",
+        "year": "100.00%",
+        "all": "100.00%"
+      },
+      "time": {
+        "day": 533,
+        "week": 712,
+        "month": 702,
+        "year": 702,
+        "all": 702,
+        "min": 400,
+        "max": 1074,
+        "p75": 799
+      },
+      "dailyMinutesDown": {},
+      "days": [
+        {
+          "date": "2026-11-28",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-11-29",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-11-30",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-01",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-02",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-03",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-04",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-05",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-06",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-07",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-08",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-09",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-10",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-11",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-12",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-13",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-14",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 1074,
+          "minResponseTime": 1074,
+          "maxResponseTime": 1074,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-15",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 728,
+          "minResponseTime": 728,
+          "maxResponseTime": 728,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-16",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 400,
+          "minResponseTime": 400,
+          "maxResponseTime": 400,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-17",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 896,
+          "minResponseTime": 896,
+          "maxResponseTime": 896,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-18",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 589,
+          "minResponseTime": 589,
+          "maxResponseTime": 589,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-19",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 464,
+          "minResponseTime": 464,
+          "maxResponseTime": 464,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-20",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 697,
+          "minResponseTime": 697,
+          "maxResponseTime": 697,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-21",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 743,
+          "minResponseTime": 743,
+          "maxResponseTime": 743,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-22",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 799,
+          "minResponseTime": 799,
+          "maxResponseTime": 799,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-23",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 1050,
+          "minResponseTime": 1050,
+          "maxResponseTime": 1050,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-24",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 700,
+          "minResponseTime": 700,
+          "maxResponseTime": 700,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-25",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 624,
+          "minResponseTime": 624,
+          "maxResponseTime": 624,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-26",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 607,
+          "minResponseTime": 607,
+          "maxResponseTime": 607,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-27",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 459,
+          "minResponseTime": 459,
+          "maxResponseTime": 459,
+          "lastCode": 200,
+          "checksCount": 1
+        }
+      ],
+      "checks": [
+        {
+          "hash": "a6cefc23",
+          "timestamp": "2026-12-27T02:29:27Z",
+          "date": "2026-12-27",
+          "status": "up",
+          "code": 200,
+          "responseTime": 459
+        },
+        {
+          "hash": "feab5bbe",
+          "timestamp": "2026-12-26T02:55:49Z",
+          "date": "2026-12-26",
+          "status": "up",
+          "code": 200,
+          "responseTime": 607
+        },
+        {
+          "hash": "9a1a8501",
+          "timestamp": "2026-12-25T03:01:31Z",
+          "date": "2026-12-25",
+          "status": "up",
+          "code": 200,
+          "responseTime": 624
+        },
+        {
+          "hash": "1c3d957a",
+          "timestamp": "2026-12-24T03:11:40Z",
+          "date": "2026-12-24",
+          "status": "up",
+          "code": 200,
+          "responseTime": 700
+        },
+        {
+          "hash": "1c726930",
+          "timestamp": "2026-12-23T03:16:56Z",
+          "date": "2026-12-23",
+          "status": "up",
+          "code": 200,
+          "responseTime": 1050
+        },
+        {
+          "hash": "7a91657a",
+          "timestamp": "2026-12-22T03:52:29Z",
+          "date": "2026-12-22",
+          "status": "up",
+          "code": 200,
+          "responseTime": 799
+        },
+        {
+          "hash": "ce8b745b",
+          "timestamp": "2026-12-21T01:59:16Z",
+          "date": "2026-12-21",
+          "status": "up",
+          "code": 200,
+          "responseTime": 743
+        },
+        {
+          "hash": "21ee171b",
+          "timestamp": "2026-12-20T01:51:13Z",
+          "date": "2026-12-20",
+          "status": "up",
+          "code": 200,
+          "responseTime": 697
+        },
+        {
+          "hash": "b3ba1da5",
+          "timestamp": "2026-12-19T02:00:49Z",
+          "date": "2026-12-19",
+          "status": "up",
+          "code": 200,
+          "responseTime": 464
+        },
+        {
+          "hash": "19d1f52d",
+          "timestamp": "2026-12-18T02:11:13Z",
+          "date": "2026-12-18",
+          "status": "up",
+          "code": 200,
+          "responseTime": 589
+        },
+        {
+          "hash": "6a7744e3",
+          "timestamp": "2026-12-17T03:12:39Z",
+          "date": "2026-12-17",
+          "status": "up",
+          "code": 200,
+          "responseTime": 896
+        },
+        {
+          "hash": "c713ee40",
+          "timestamp": "2026-12-16T10:11:08Z",
+          "date": "2026-12-16",
+          "status": "up",
+          "code": 200,
+          "responseTime": 400
+        },
+        {
+          "hash": "21a62ca4",
+          "timestamp": "2026-12-15T01:37:20Z",
+          "date": "2026-12-15",
+          "status": "up",
+          "code": 200,
+          "responseTime": 728
+        },
+        {
+          "hash": "5bc27a2d",
+          "timestamp": "2026-12-14T13:52:44Z",
+          "date": "2026-12-14",
+          "status": "up",
+          "code": 200,
+          "responseTime": 1074
+        }
+      ]
+    },
+    {
+      "name": "GitHub Radar",
+      "slug": "github-radar",
+      "groupId": "apps",
+      "groupLabel": "应用与媒体",
+      "description": "AI 开源项目趋势雷达与每日摘要",
+      "hostname": "radar.chenran71ran.cc",
+      "visitUrl": "https://radar.chenran71ran.cc/",
+      "monitorUrl": "https://radar.chenran71ran.cc/",
+      "isHealthEndpoint": false,
+      "status": "up",
+      "lastCode": 401,
+      "lastResponseTime": 198,
+      "lastUpdated": "2026-12-27T02:29:27.723Z",
+      "startTime": "2026-12-14T13:52:44.969Z",
+      "uptime": {
+        "day": "100.00%",
+        "week": "100.00%",
+        "month": "100.00%",
+        "year": "100.00%",
+        "all": "100.00%"
+      },
+      "time": {
+        "day": 154,
+        "week": 173,
+        "month": 205,
+        "year": 205,
+        "all": 205,
+        "min": 100,
+        "max": 397,
+        "p75": 311
+      },
+      "dailyMinutesDown": {},
+      "days": [
+        {
+          "date": "2026-11-28",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-11-29",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-11-30",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-01",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-02",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-03",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-04",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-05",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-06",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-07",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-08",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-09",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-10",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-11",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-12",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-13",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-14",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 397,
+          "minResponseTime": 397,
+          "maxResponseTime": 397,
+          "lastCode": 401,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-15",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 353,
+          "minResponseTime": 353,
+          "maxResponseTime": 353,
+          "lastCode": 401,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-16",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 146,
+          "minResponseTime": 146,
+          "maxResponseTime": 146,
+          "lastCode": 401,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-17",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 356,
+          "minResponseTime": 356,
+          "maxResponseTime": 356,
+          "lastCode": 401,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-18",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 102,
+          "minResponseTime": 102,
+          "maxResponseTime": 102,
+          "lastCode": 401,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-19",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 127,
+          "minResponseTime": 127,
+          "maxResponseTime": 127,
+          "lastCode": 401,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-20",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 180,
+          "minResponseTime": 180,
+          "maxResponseTime": 180,
+          "lastCode": 401,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-21",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 100,
+          "minResponseTime": 100,
+          "maxResponseTime": 100,
+          "lastCode": 401,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-22",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 169,
+          "minResponseTime": 169,
+          "maxResponseTime": 169,
+          "lastCode": 401,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-23",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 151,
+          "minResponseTime": 151,
+          "maxResponseTime": 151,
+          "lastCode": 401,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-24",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 311,
+          "minResponseTime": 311,
+          "maxResponseTime": 311,
+          "lastCode": 401,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-25",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 169,
+          "minResponseTime": 169,
+          "maxResponseTime": 169,
+          "lastCode": 401,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-26",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 110,
+          "minResponseTime": 110,
+          "maxResponseTime": 110,
+          "lastCode": 401,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-27",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 198,
+          "minResponseTime": 198,
+          "maxResponseTime": 198,
+          "lastCode": 401,
+          "checksCount": 1
+        }
+      ],
+      "checks": [
+        {
+          "hash": "ef3167ca",
+          "timestamp": "2026-12-27T02:29:27Z",
+          "date": "2026-12-27",
+          "status": "up",
+          "code": 401,
+          "responseTime": 198
+        },
+        {
+          "hash": "d4af7c74",
+          "timestamp": "2026-12-26T02:55:49Z",
+          "date": "2026-12-26",
+          "status": "up",
+          "code": 401,
+          "responseTime": 110
+        },
+        {
+          "hash": "f18060b3",
+          "timestamp": "2026-12-25T03:01:31Z",
+          "date": "2026-12-25",
+          "status": "up",
+          "code": 401,
+          "responseTime": 169
+        },
+        {
+          "hash": "e8c3a539",
+          "timestamp": "2026-12-24T03:11:40Z",
+          "date": "2026-12-24",
+          "status": "up",
+          "code": 401,
+          "responseTime": 311
+        },
+        {
+          "hash": "cf67ed6c",
+          "timestamp": "2026-12-23T03:16:56Z",
+          "date": "2026-12-23",
+          "status": "up",
+          "code": 401,
+          "responseTime": 151
+        },
+        {
+          "hash": "b52de14a",
+          "timestamp": "2026-12-22T03:52:29Z",
+          "date": "2026-12-22",
+          "status": "up",
+          "code": 401,
+          "responseTime": 169
+        },
+        {
+          "hash": "dc0f109c",
+          "timestamp": "2026-12-21T01:59:16Z",
+          "date": "2026-12-21",
+          "status": "up",
+          "code": 401,
+          "responseTime": 100
+        },
+        {
+          "hash": "9e669b9d",
+          "timestamp": "2026-12-20T01:51:13Z",
+          "date": "2026-12-20",
+          "status": "up",
+          "code": 401,
+          "responseTime": 180
+        },
+        {
+          "hash": "d3062d34",
+          "timestamp": "2026-12-19T02:00:49Z",
+          "date": "2026-12-19",
+          "status": "up",
+          "code": 401,
+          "responseTime": 127
+        },
+        {
+          "hash": "c6411a80",
+          "timestamp": "2026-12-18T02:11:13Z",
+          "date": "2026-12-18",
+          "status": "up",
+          "code": 401,
+          "responseTime": 102
+        },
+        {
+          "hash": "7ca0bdb3",
+          "timestamp": "2026-12-17T03:12:39Z",
+          "date": "2026-12-17",
+          "status": "up",
+          "code": 401,
+          "responseTime": 356
+        },
+        {
+          "hash": "e4076276",
+          "timestamp": "2026-12-16T10:11:09Z",
+          "date": "2026-12-16",
+          "status": "up",
+          "code": 401,
+          "responseTime": 146
+        },
+        {
+          "hash": "891406d7",
+          "timestamp": "2026-12-15T01:37:20Z",
+          "date": "2026-12-15",
+          "status": "up",
+          "code": 401,
+          "responseTime": 353
+        },
+        {
+          "hash": "4cc9545c",
+          "timestamp": "2026-12-14T13:52:45Z",
+          "date": "2026-12-14",
+          "status": "up",
+          "code": 401,
+          "responseTime": 397
+        }
+      ]
+    },
+    {
+      "name": "IT-Tools",
+      "slug": "it-tools",
+      "groupId": "tools",
+      "groupLabel": "开发工具",
+      "description": "常用开发者编码与格式转换工具集",
+      "hostname": "tools.chenran71ran.cc",
+      "visitUrl": "https://tools.chenran71ran.cc/",
+      "monitorUrl": "https://tools.chenran71ran.cc/",
+      "isHealthEndpoint": false,
+      "status": "up",
+      "lastCode": 200,
+      "lastResponseTime": 596,
+      "lastUpdated": "2026-12-27T02:29:28.344Z",
+      "startTime": "2026-12-15T01:37:20.719Z",
+      "uptime": {
+        "day": "100.00%",
+        "week": "100.00%",
+        "month": "100.00%",
+        "year": "100.00%",
+        "all": "100.00%"
+      },
+      "time": {
+        "day": 385,
+        "week": 279,
+        "month": 277,
+        "year": 277,
+        "all": 277,
+        "min": 109,
+        "max": 596,
+        "p75": 309
+      },
+      "dailyMinutesDown": {},
+      "days": [
+        {
+          "date": "2026-11-28",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-11-29",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-11-30",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-01",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-02",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-03",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-04",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-05",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-06",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-07",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-08",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-09",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-10",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-11",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-12",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-13",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-14",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-15",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 506,
+          "minResponseTime": 506,
+          "maxResponseTime": 506,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-16",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 293,
+          "minResponseTime": 293,
+          "maxResponseTime": 293,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-17",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 247,
+          "minResponseTime": 247,
+          "maxResponseTime": 247,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-18",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 109,
+          "minResponseTime": 109,
+          "maxResponseTime": 109,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-19",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 204,
+          "minResponseTime": 204,
+          "maxResponseTime": 204,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-20",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 288,
+          "minResponseTime": 288,
+          "maxResponseTime": 288,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-21",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 116,
+          "minResponseTime": 116,
+          "maxResponseTime": 116,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-22",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 198,
+          "minResponseTime": 198,
+          "maxResponseTime": 198,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-23",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 119,
+          "minResponseTime": 119,
+          "maxResponseTime": 119,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-24",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 309,
+          "minResponseTime": 309,
+          "maxResponseTime": 309,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-25",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 440,
+          "minResponseTime": 440,
+          "maxResponseTime": 440,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-26",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 173,
+          "minResponseTime": 173,
+          "maxResponseTime": 173,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-27",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 596,
+          "minResponseTime": 596,
+          "maxResponseTime": 596,
+          "lastCode": 200,
+          "checksCount": 1
+        }
+      ],
+      "checks": [
+        {
+          "hash": "fadb2531",
+          "timestamp": "2026-12-27T02:29:28Z",
+          "date": "2026-12-27",
+          "status": "up",
+          "code": 200,
+          "responseTime": 596
+        },
+        {
+          "hash": "08392eef",
+          "timestamp": "2026-12-26T02:55:49Z",
+          "date": "2026-12-26",
+          "status": "up",
+          "code": 200,
+          "responseTime": 173
+        },
+        {
+          "hash": "c21b3997",
+          "timestamp": "2026-12-25T03:01:32Z",
+          "date": "2026-12-25",
+          "status": "up",
+          "code": 200,
+          "responseTime": 440
+        },
+        {
+          "hash": "5c05ace3",
+          "timestamp": "2026-12-24T03:11:41Z",
+          "date": "2026-12-24",
+          "status": "up",
+          "code": 200,
+          "responseTime": 309
+        },
+        {
+          "hash": "52e5872a",
+          "timestamp": "2026-12-23T03:16:57Z",
+          "date": "2026-12-23",
+          "status": "up",
+          "code": 200,
+          "responseTime": 119
+        },
+        {
+          "hash": "53797b20",
+          "timestamp": "2026-12-22T03:52:29Z",
+          "date": "2026-12-22",
+          "status": "up",
+          "code": 200,
+          "responseTime": 198
+        },
+        {
+          "hash": "c60c6d28",
+          "timestamp": "2026-12-21T01:59:17Z",
+          "date": "2026-12-21",
+          "status": "up",
+          "code": 200,
+          "responseTime": 116
+        },
+        {
+          "hash": "51aa5160",
+          "timestamp": "2026-12-20T01:51:13Z",
+          "date": "2026-12-20",
+          "status": "up",
+          "code": 200,
+          "responseTime": 288
+        },
+        {
+          "hash": "e339775c",
+          "timestamp": "2026-12-19T02:00:50Z",
+          "date": "2026-12-19",
+          "status": "up",
+          "code": 200,
+          "responseTime": 204
+        },
+        {
+          "hash": "ddb83cc4",
+          "timestamp": "2026-12-18T02:11:13Z",
+          "date": "2026-12-18",
+          "status": "up",
+          "code": 200,
+          "responseTime": 109
+        },
+        {
+          "hash": "f284ad77",
+          "timestamp": "2026-12-17T03:12:40Z",
+          "date": "2026-12-17",
+          "status": "up",
+          "code": 200,
+          "responseTime": 247
+        },
+        {
+          "hash": "7dbceecd",
+          "timestamp": "2026-12-16T10:11:09Z",
+          "date": "2026-12-16",
+          "status": "up",
+          "code": 200,
+          "responseTime": 293
+        },
+        {
+          "hash": "65024d40",
+          "timestamp": "2026-12-15T01:37:21Z",
+          "date": "2026-12-15",
+          "status": "up",
+          "code": 200,
+          "responseTime": 506
+        }
+      ]
+    },
+    {
+      "name": "Omni-Tools",
+      "slug": "omni-tools",
+      "groupId": "tools",
+      "groupLabel": "开发工具",
+      "description": "轻量级纯前端多合一效率工具箱",
+      "hostname": "omni.chenran71ran.cc",
+      "visitUrl": "https://omni.chenran71ran.cc/",
+      "monitorUrl": "https://omni.chenran71ran.cc/",
+      "isHealthEndpoint": false,
+      "status": "up",
+      "lastCode": 200,
+      "lastResponseTime": 685,
+      "lastUpdated": "2026-12-27T02:29:29.055Z",
+      "startTime": "2026-12-15T01:37:21.516Z",
+      "uptime": {
+        "day": "100.00%",
+        "week": "100.00%",
+        "month": "100.00%",
+        "year": "100.00%",
+        "all": "100.00%"
+      },
+      "time": {
+        "day": 439,
+        "week": 271,
+        "month": 239,
+        "year": 239,
+        "all": 239,
+        "min": 101,
+        "max": 685,
+        "p75": 228
+      },
+      "dailyMinutesDown": {},
+      "days": [
+        {
+          "date": "2026-11-28",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-11-29",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-11-30",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-01",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-02",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-03",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-04",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-05",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-06",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-07",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-08",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-09",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-10",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-11",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-12",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-13",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-14",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-15",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 221,
+          "minResponseTime": 221,
+          "maxResponseTime": 221,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-16",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 216,
+          "minResponseTime": 216,
+          "maxResponseTime": 216,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-17",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 248,
+          "minResponseTime": 248,
+          "maxResponseTime": 248,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-18",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 101,
+          "minResponseTime": 101,
+          "maxResponseTime": 101,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-19",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 196,
+          "minResponseTime": 196,
+          "maxResponseTime": 196,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-20",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 228,
+          "minResponseTime": 228,
+          "maxResponseTime": 228,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-21",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 124,
+          "minResponseTime": 124,
+          "maxResponseTime": 124,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-22",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 216,
+          "minResponseTime": 216,
+          "maxResponseTime": 216,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-23",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 265,
+          "minResponseTime": 265,
+          "maxResponseTime": 265,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-24",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 205,
+          "minResponseTime": 205,
+          "maxResponseTime": 205,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-25",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 211,
+          "minResponseTime": 211,
+          "maxResponseTime": 211,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-26",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 192,
+          "minResponseTime": 192,
+          "maxResponseTime": 192,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-27",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 685,
+          "minResponseTime": 685,
+          "maxResponseTime": 685,
+          "lastCode": 200,
+          "checksCount": 1
+        }
+      ],
+      "checks": [
+        {
+          "hash": "95ba8838",
+          "timestamp": "2026-12-27T02:29:29Z",
+          "date": "2026-12-27",
+          "status": "up",
+          "code": 200,
+          "responseTime": 685
+        },
+        {
+          "hash": "29d0ea12",
+          "timestamp": "2026-12-26T02:55:50Z",
+          "date": "2026-12-26",
+          "status": "up",
+          "code": 200,
+          "responseTime": 192
+        },
+        {
+          "hash": "18b32c51",
+          "timestamp": "2026-12-25T03:01:32Z",
+          "date": "2026-12-25",
+          "status": "up",
+          "code": 200,
+          "responseTime": 211
+        },
+        {
+          "hash": "645a1344",
+          "timestamp": "2026-12-24T03:11:41Z",
+          "date": "2026-12-24",
+          "status": "up",
+          "code": 200,
+          "responseTime": 205
+        },
+        {
+          "hash": "e2efa4b0",
+          "timestamp": "2026-12-23T03:16:57Z",
+          "date": "2026-12-23",
+          "status": "up",
+          "code": 200,
+          "responseTime": 265
+        },
+        {
+          "hash": "0f79b6ce",
+          "timestamp": "2026-12-22T03:52:29Z",
+          "date": "2026-12-22",
+          "status": "up",
+          "code": 200,
+          "responseTime": 216
+        },
+        {
+          "hash": "db3527f2",
+          "timestamp": "2026-12-21T01:59:17Z",
+          "date": "2026-12-21",
+          "status": "up",
+          "code": 200,
+          "responseTime": 124
+        },
+        {
+          "hash": "8caec221",
+          "timestamp": "2026-12-20T01:51:14Z",
+          "date": "2026-12-20",
+          "status": "up",
+          "code": 200,
+          "responseTime": 228
+        },
+        {
+          "hash": "1156a2bb",
+          "timestamp": "2026-12-19T02:00:50Z",
+          "date": "2026-12-19",
+          "status": "up",
+          "code": 200,
+          "responseTime": 196
+        },
+        {
+          "hash": "c8f1c051",
+          "timestamp": "2026-12-18T02:11:14Z",
+          "date": "2026-12-18",
+          "status": "up",
+          "code": 200,
+          "responseTime": 101
+        },
+        {
+          "hash": "798763a8",
+          "timestamp": "2026-12-17T03:12:40Z",
+          "date": "2026-12-17",
+          "status": "up",
+          "code": 200,
+          "responseTime": 248
+        },
+        {
+          "hash": "20e754f4",
+          "timestamp": "2026-12-16T10:11:09Z",
+          "date": "2026-12-16",
+          "status": "up",
+          "code": 200,
+          "responseTime": 216
+        },
+        {
+          "hash": "1ded38f2",
+          "timestamp": "2026-12-15T01:37:21Z",
+          "date": "2026-12-15",
+          "status": "up",
+          "code": 200,
+          "responseTime": 221
+        }
+      ]
+    },
+    {
+      "name": "JSON Crack",
+      "slug": "json-crack",
+      "groupId": "tools",
+      "groupLabel": "开发工具",
+      "description": "JSON 结构可视化图谱与解析工具",
+      "hostname": "json.chenran71ran.cc",
+      "visitUrl": "https://json.chenran71ran.cc/",
+      "monitorUrl": "https://json.chenran71ran.cc/",
+      "isHealthEndpoint": false,
+      "status": "up",
+      "lastCode": 200,
+      "lastResponseTime": 313,
+      "lastUpdated": "2026-12-27T02:29:29.395Z",
+      "startTime": "2026-12-15T01:37:22.053Z",
+      "uptime": {
+        "day": "100.00%",
+        "week": "100.00%",
+        "month": "100.00%",
+        "year": "100.00%",
+        "all": "100.00%"
+      },
+      "time": {
+        "day": 264,
+        "week": 238,
+        "month": 276,
+        "year": 276,
+        "all": 276,
+        "min": 117,
+        "max": 763,
+        "p75": 313
+      },
+      "dailyMinutesDown": {},
+      "days": [
+        {
+          "date": "2026-11-28",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-11-29",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-11-30",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-01",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-02",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-03",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-04",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-05",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-06",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-07",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-08",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-09",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-10",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-11",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-12",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-13",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-14",
+          "status": "nodata",
+          "uptimePct": null,
+          "downMinutes": 0,
+          "avgResponseTime": null,
+          "minResponseTime": null,
+          "maxResponseTime": null,
+          "lastCode": null,
+          "checksCount": 0
+        },
+        {
+          "date": "2026-12-15",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 430,
+          "minResponseTime": 430,
+          "maxResponseTime": 430,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-16",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 271,
+          "minResponseTime": 271,
+          "maxResponseTime": 271,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-17",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 763,
+          "minResponseTime": 763,
+          "maxResponseTime": 763,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-18",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 117,
+          "minResponseTime": 117,
+          "maxResponseTime": 117,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-19",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 218,
+          "minResponseTime": 218,
+          "maxResponseTime": 218,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-20",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 127,
+          "minResponseTime": 127,
+          "maxResponseTime": 127,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-21",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 257,
+          "minResponseTime": 257,
+          "maxResponseTime": 257,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-22",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 149,
+          "minResponseTime": 149,
+          "maxResponseTime": 149,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-23",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 170,
+          "minResponseTime": 170,
+          "maxResponseTime": 170,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-24",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 421,
+          "minResponseTime": 421,
+          "maxResponseTime": 421,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-25",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 138,
+          "minResponseTime": 138,
+          "maxResponseTime": 138,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-26",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 215,
+          "minResponseTime": 215,
+          "maxResponseTime": 215,
+          "lastCode": 200,
+          "checksCount": 1
+        },
+        {
+          "date": "2026-12-27",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 313,
+          "minResponseTime": 313,
+          "maxResponseTime": 313,
+          "lastCode": 200,
+          "checksCount": 1
+        }
+      ],
+      "checks": [
+        {
+          "hash": "bb1b4de1",
+          "timestamp": "2026-12-27T02:29:29Z",
+          "date": "2026-12-27",
+          "status": "up",
+          "code": 200,
+          "responseTime": 313
+        },
+        {
+          "hash": "1b2d7da0",
+          "timestamp": "2026-12-26T02:55:50Z",
+          "date": "2026-12-26",
+          "status": "up",
+          "code": 200,
+          "responseTime": 215
+        },
+        {
+          "hash": "1190be8d",
+          "timestamp": "2026-12-25T03:01:32Z",
+          "date": "2026-12-25",
+          "status": "up",
+          "code": 200,
+          "responseTime": 138
+        },
+        {
+          "hash": "2637216f",
+          "timestamp": "2026-12-24T03:11:41Z",
+          "date": "2026-12-24",
+          "status": "up",
+          "code": 200,
+          "responseTime": 421
+        },
+        {
+          "hash": "9e2761b0",
+          "timestamp": "2026-12-23T03:16:57Z",
+          "date": "2026-12-23",
+          "status": "up",
+          "code": 200,
+          "responseTime": 170
+        },
+        {
+          "hash": "96970496",
+          "timestamp": "2026-12-22T03:52:29Z",
+          "date": "2026-12-22",
+          "status": "up",
+          "code": 200,
+          "responseTime": 149
+        },
+        {
+          "hash": "833d47dc",
+          "timestamp": "2026-12-21T01:59:17Z",
+          "date": "2026-12-21",
+          "status": "up",
+          "code": 200,
+          "responseTime": 257
+        },
+        {
+          "hash": "7522c460",
+          "timestamp": "2026-12-20T01:51:14Z",
+          "date": "2026-12-20",
+          "status": "up",
+          "code": 200,
+          "responseTime": 127
+        },
+        {
+          "hash": "ac9e8cfc",
+          "timestamp": "2026-12-19T02:00:50Z",
+          "date": "2026-12-19",
+          "status": "up",
+          "code": 200,
+          "responseTime": 218
+        },
+        {
+          "hash": "0515305e",
+          "timestamp": "2026-12-18T02:11:14Z",
+          "date": "2026-12-18",
+          "status": "up",
+          "code": 200,
+          "responseTime": 117
+        },
+        {
+          "hash": "aad1f367",
+          "timestamp": "2026-12-17T03:12:41Z",
+          "date": "2026-12-17",
+          "status": "up",
+          "code": 200,
+          "responseTime": 763
+        },
+        {
+          "hash": "ba78d101",
+          "timestamp": "2026-12-16T10:11:09Z",
+          "date": "2026-12-16",
+          "status": "up",
+          "code": 200,
+          "responseTime": 271
+        },
+        {
+          "hash": "e8c2b58f",
+          "timestamp": "2026-12-15T01:37:22Z",
+          "date": "2026-12-15",
+          "status": "up",
+          "code": 200,
+          "responseTime": 430
+        }
+      ]
+    }
+  ],
+  "incidents": []
+}

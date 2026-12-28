@@ -1,2 +1,3 @@
 /history/:slug / 200
+/services/:slug / 200
 /incident/:number / 200

@@ -69,7 +69,7 @@ export function ServiceCard({
             {service.iconUrl ? (
               <>
                 <img
-                  src={service.iconUrl}
+                  src={`${service.iconUrl}?v=2`}
                   alt=""
                   className={service.slug === "it-tools" ? "icon-light" : undefined}
                   loading="lazy"
@@ -77,7 +77,7 @@ export function ServiceCard({
                 />
                 {service.slug === "it-tools" && (
                   <img
-                    src="/icons/it-tools-dark.png"
+                    src="/icons/it-tools-dark.png?v=2"
                     alt=""
                     className="icon-dark"
                     loading="lazy"

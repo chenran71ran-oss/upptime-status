@@ -526,13 +526,13 @@ export function ServiceDetail({
                         {activeService.iconUrl ? (
                           <>
                             <img
-                              src={activeService.iconUrl}
+                              src={`${activeService.iconUrl}?v=2`}
                               alt=""
                               className={activeService.slug === "it-tools" ? "icon-light" : undefined}
                             />
                             {activeService.slug === "it-tools" && (
                               <img
-                                src="/icons/it-tools-dark.png"
+                                src="/icons/it-tools-dark.png?v=2"
                                 alt=""
                                 className="icon-dark"
                               />

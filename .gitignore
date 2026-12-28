@@ -1,3 +1,5 @@
 dist/
 node_modules/
+custom-site/node_modules/
+custom-site/public/data/
 .DS_Store

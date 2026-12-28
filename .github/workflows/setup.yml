@@ -74,17 +74,5 @@ jobs:
               abort "Missing #{file}" unless File.size?(file)
             end
           '
-      - name: Generate site
-        uses: upptime/uptime-monitor@v1.46.5
-        with:
-          command: "site"
-        env:
-          GH_PAT: ${{ steps.app_token.outputs.token || secrets.GH_PAT || github.token }}
-      - uses: peaceiris/actions-gh-pages@v4
-        name: GitHub Pages Deploy
-        with:
-          github_token: ${{ steps.app_token.outputs.token || secrets.GH_PAT || github.token }}
-          publish_dir: "site/status-page/__sapper__/export/"
-          force_orphan: "false"
-          user_name: "Upptime Bot"
-          user_email: "73812536+upptime-bot@users.noreply.github.com"
+      # Note: Frontend publishing is owned exclusively by .github/workflows/site.yml
+      # (which triggers on .upptimerc.yml changes) to prevent overwriting the V2 site.

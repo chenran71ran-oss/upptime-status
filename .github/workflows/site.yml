@@ -1,5 +1,5 @@
 # Local schedule: stagger status checks and publication jobs sharing the Upptime concurrency group.
-# Custom Gatus x OpenStatus static frontend builder (zero-dependency Node script).
+# Sole frontend publishing entry point: Status V2 (React + TypeScript + Vite + Motion + NumberFlow).
 name: Static Site CI
 on:
   push:
@@ -7,6 +7,7 @@ on:
       - master
     paths:
       - "custom-site/**"
+      - "shared/**"
       - "assets/**"
       - ".upptimerc.yml"
       - ".github/workflows/site.yml"
@@ -20,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    name: Build and deploy site
+    name: Build and deploy V2 status site
     runs-on: ubuntu-latest
     if: "!contains(github.event.head_commit.message, '[skip ci]')"
     env:
@@ -47,8 +48,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Build custom status site
-        run: node custom-site/build.mjs
+          cache: "npm"
+          cache-dependency-path: "custom-site/package-lock.json"
+      - name: Install frontend dependencies
+        working-directory: custom-site
+        run: npm ci
+      - name: Typecheck and build V2 static site
+        working-directory: custom-site
+        run: npm run typecheck && npm run build
         env:
           GH_PAT: ${{ steps.app_token.outputs.token || secrets.GH_PAT || github.token }}
       - uses: peaceiris/actions-gh-pages@v4

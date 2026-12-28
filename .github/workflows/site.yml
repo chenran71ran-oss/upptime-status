@@ -1,9 +1,15 @@
 # Local schedule: stagger status checks and publication jobs sharing the Upptime concurrency group.
+# Custom Gatus x OpenStatus static frontend builder (zero-dependency Node script).
 name: Static Site CI
 on:
   push:
+    branches:
+      - master
     paths:
+      - "custom-site/**"
       - "assets/**"
+      - ".upptimerc.yml"
+      - ".github/workflows/site.yml"
   schedule:
     - cron: "17 1 * * *"
   repository_dispatch:
@@ -35,18 +41,21 @@ jobs:
         uses: actions/checkout@v6
         with:
           ref: ${{ github.head_ref || github.ref_name }}
+          fetch-depth: 0
           token: ${{ steps.app_token.outputs.token || secrets.GH_PAT || github.token }}
-      - name: Generate site
-        uses: upptime/uptime-monitor@v1.46.5
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          command: "site"
+          node-version: "22"
+      - name: Build custom status site
+        run: node custom-site/build.mjs
         env:
           GH_PAT: ${{ steps.app_token.outputs.token || secrets.GH_PAT || github.token }}
       - uses: peaceiris/actions-gh-pages@v4
         name: GitHub Pages Deploy
         with:
           github_token: ${{ steps.app_token.outputs.token || secrets.GH_PAT || github.token }}
-          publish_dir: "site/status-page/__sapper__/export/"
+          publish_dir: "dist/"
           force_orphan: "false"
           user_name: "Upptime Bot"
           user_email: "73812536+upptime-bot@users.noreply.github.com"

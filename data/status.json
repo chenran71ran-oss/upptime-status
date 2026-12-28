@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T02:38:06.241Z",
-  "lastCheckAt": "2026-12-27T02:29:29.395Z",
+  "generatedAt": "2026-12-28T03:01:33.112Z",
+  "lastCheckAt": "2026-12-28T02:47:54.352Z",
   "repo": {
     "owner": "chenran71ran-oss",
     "name": "upptime-status",
@@ -20,6 +20,8 @@
     {
       "name": "Home Lab",
       "slug": "home-lab",
+      "iconUrl": "/icons/home-lab.svg",
+      "iconFit": "contain",
       "groupId": "core",
       "groupLabel": "核心服务",
       "description": "个人数字中枢与全站导航入口",
@@ -29,8 +31,8 @@
       "isHealthEndpoint": false,
       "status": "up",
       "lastCode": 302,
-      "lastResponseTime": 94,
-      "lastUpdated": "2026-12-27T02:29:26.012Z",
+      "lastResponseTime": 109,
+      "lastUpdated": "2026-12-28T02:47:50.641Z",
       "startTime": "2026-12-14T13:52:41.299Z",
       "uptime": {
         "day": "100.00%",
@@ -51,17 +53,6 @@
       },
       "dailyMinutesDown": {},
       "days": [
-        {
-          "date": "2026-11-28",
-          "status": "nodata",
-          "uptimePct": null,
-          "downMinutes": 0,
-          "avgResponseTime": null,
-          "minResponseTime": null,
-          "maxResponseTime": null,
-          "lastCode": null,
-          "checksCount": 0
-        },
         {
           "date": "2026-11-29",
           "status": "nodata",
@@ -380,9 +371,28 @@
           "maxResponseTime": 94,
           "lastCode": 302,
           "checksCount": 1
+        },
+        {
+          "date": "2026-12-28",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 109,
+          "minResponseTime": 109,
+          "maxResponseTime": 109,
+          "lastCode": 302,
+          "checksCount": 1
         }
       ],
       "checks": [
+        {
+          "hash": "8b5a8f56",
+          "timestamp": "2026-12-28T02:47:50Z",
+          "date": "2026-12-28",
+          "status": "up",
+          "code": 302,
+          "responseTime": 109
+        },
         {
           "hash": "42ed9b10",
           "timestamp": "2026-12-27T02:29:26Z",
@@ -500,6 +510,8 @@
     {
       "name": "Paperless 文献库",
       "slug": "paperless",
+      "iconUrl": "/icons/paperless.png",
+      "iconFit": "contain",
       "groupId": "core",
       "groupLabel": "核心服务",
       "description": "学术文献归档、检索与分享系统",
@@ -509,8 +521,8 @@
       "isHealthEndpoint": true,
       "status": "up",
       "lastCode": 200,
-      "lastResponseTime": 130,
-      "lastUpdated": "2026-12-27T02:29:26.255Z",
+      "lastResponseTime": 182,
+      "lastUpdated": "2026-12-28T02:47:50.865Z",
       "startTime": "2026-12-14T13:52:41.759Z",
       "uptime": {
         "day": "100.00%",
@@ -531,17 +543,6 @@
       },
       "dailyMinutesDown": {},
       "days": [
-        {
-          "date": "2026-11-28",
-          "status": "nodata",
-          "uptimePct": null,
-          "downMinutes": 0,
-          "avgResponseTime": null,
-          "minResponseTime": null,
-          "maxResponseTime": null,
-          "lastCode": null,
-          "checksCount": 0
-        },
         {
           "date": "2026-11-29",
           "status": "nodata",
@@ -860,9 +861,28 @@
           "maxResponseTime": 130,
           "lastCode": 200,
           "checksCount": 1
+        },
+        {
+          "date": "2026-12-28",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 182,
+          "minResponseTime": 182,
+          "maxResponseTime": 182,
+          "lastCode": 200,
+          "checksCount": 1
         }
       ],
       "checks": [
+        {
+          "hash": "84ab6e31",
+          "timestamp": "2026-12-28T02:47:51Z",
+          "date": "2026-12-28",
+          "status": "up",
+          "code": 200,
+          "responseTime": 182
+        },
         {
           "hash": "a79a3ab9",
           "timestamp": "2026-12-27T02:29:26Z",
@@ -980,6 +1000,8 @@
     {
       "name": "AI Leader 博客",
       "slug": "ai-leader",
+      "iconUrl": "/icons/ai-leader.png",
+      "iconFit": "cover",
       "groupId": "core",
       "groupLabel": "核心服务",
       "description": "个人技术博客与文章归档站点",
@@ -989,8 +1011,8 @@
       "isHealthEndpoint": false,
       "status": "up",
       "lastCode": 302,
-      "lastResponseTime": 110,
-      "lastUpdated": "2026-12-27T02:29:26.391Z",
+      "lastResponseTime": 142,
+      "lastUpdated": "2026-12-28T02:47:51.387Z",
       "startTime": "2026-12-14T13:52:42.213Z",
       "uptime": {
         "day": "100.00%",
@@ -1007,21 +1029,10 @@
         "all": 103,
         "min": 53,
         "max": 169,
-        "p75": 141
+        "p75": 142
       },
       "dailyMinutesDown": {},
       "days": [
-        {
-          "date": "2026-11-28",
-          "status": "nodata",
-          "uptimePct": null,
-          "downMinutes": 0,
-          "avgResponseTime": null,
-          "minResponseTime": null,
-          "maxResponseTime": null,
-          "lastCode": null,
-          "checksCount": 0
-        },
         {
           "date": "2026-11-29",
           "status": "nodata",
@@ -1340,9 +1351,28 @@
           "maxResponseTime": 110,
           "lastCode": 302,
           "checksCount": 1
+        },
+        {
+          "date": "2026-12-28",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 142,
+          "minResponseTime": 142,
+          "maxResponseTime": 142,
+          "lastCode": 302,
+          "checksCount": 1
         }
       ],
       "checks": [
+        {
+          "hash": "74c57069",
+          "timestamp": "2026-12-28T02:47:51Z",
+          "date": "2026-12-28",
+          "status": "up",
+          "code": 302,
+          "responseTime": 142
+        },
         {
           "hash": "2b1f15d4",
           "timestamp": "2026-12-27T02:29:26Z",
@@ -1460,6 +1490,8 @@
     {
       "name": "Cloud Mail 邮箱",
       "slug": "cloud-mail",
+      "iconUrl": "/icons/cloud-mail.png",
+      "iconFit": "contain",
       "groupId": "apps",
       "groupLabel": "应用与媒体",
       "description": "自建域名邮箱收发与路由服务",
@@ -1469,8 +1501,8 @@
       "isHealthEndpoint": true,
       "status": "up",
       "lastCode": 200,
-      "lastResponseTime": 596,
-      "lastUpdated": "2026-12-27T02:29:27.014Z",
+      "lastResponseTime": 658,
+      "lastUpdated": "2026-12-28T02:47:52.074Z",
       "startTime": "2026-12-14T13:52:42.706Z",
       "uptime": {
         "day": "100.00%",
@@ -1487,21 +1519,10 @@
         "all": 542,
         "min": 422,
         "max": 686,
-        "p75": 615
+        "p75": 620
       },
       "dailyMinutesDown": {},
       "days": [
-        {
-          "date": "2026-11-28",
-          "status": "nodata",
-          "uptimePct": null,
-          "downMinutes": 0,
-          "avgResponseTime": null,
-          "minResponseTime": null,
-          "maxResponseTime": null,
-          "lastCode": null,
-          "checksCount": 0
-        },
         {
           "date": "2026-11-29",
           "status": "nodata",
@@ -1820,9 +1841,28 @@
           "maxResponseTime": 596,
           "lastCode": 200,
           "checksCount": 1
+        },
+        {
+          "date": "2026-12-28",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 658,
+          "minResponseTime": 658,
+          "maxResponseTime": 658,
+          "lastCode": 200,
+          "checksCount": 1
         }
       ],
       "checks": [
+        {
+          "hash": "e3ff31ff",
+          "timestamp": "2026-12-28T02:47:52Z",
+          "date": "2026-12-28",
+          "status": "up",
+          "code": 200,
+          "responseTime": 658
+        },
         {
           "hash": "f3ea5f06",
           "timestamp": "2026-12-27T02:29:27Z",
@@ -1940,6 +1980,8 @@
     {
       "name": "Emby 影音",
       "slug": "emby",
+      "iconUrl": "/icons/emby.jpg",
+      "iconFit": "cover",
       "groupId": "apps",
       "groupLabel": "应用与媒体",
       "description": "个人媒体库与在线影音门户",
@@ -1949,8 +1991,8 @@
       "isHealthEndpoint": false,
       "status": "up",
       "lastCode": 200,
-      "lastResponseTime": 459,
-      "lastUpdated": "2026-12-27T02:29:27.499Z",
+      "lastResponseTime": 529,
+      "lastUpdated": "2026-12-28T02:47:52.635Z",
       "startTime": "2026-12-14T13:52:43.603Z",
       "uptime": {
         "day": "100.00%",
@@ -1971,17 +2013,6 @@
       },
       "dailyMinutesDown": {},
       "days": [
-        {
-          "date": "2026-11-28",
-          "status": "nodata",
-          "uptimePct": null,
-          "downMinutes": 0,
-          "avgResponseTime": null,
-          "minResponseTime": null,
-          "maxResponseTime": null,
-          "lastCode": null,
-          "checksCount": 0
-        },
         {
           "date": "2026-11-29",
           "status": "nodata",
@@ -2300,9 +2331,28 @@
           "maxResponseTime": 459,
           "lastCode": 200,
           "checksCount": 1
+        },
+        {
+          "date": "2026-12-28",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 529,
+          "minResponseTime": 529,
+          "maxResponseTime": 529,
+          "lastCode": 200,
+          "checksCount": 1
         }
       ],
       "checks": [
+        {
+          "hash": "c79a7342",
+          "timestamp": "2026-12-28T02:47:52Z",
+          "date": "2026-12-28",
+          "status": "up",
+          "code": 200,
+          "responseTime": 529
+        },
         {
           "hash": "a6cefc23",
           "timestamp": "2026-12-27T02:29:27Z",
@@ -2420,6 +2470,8 @@
     {
       "name": "GitHub Radar",
       "slug": "github-radar",
+      "iconUrl": "/icons/github-radar.svg",
+      "iconFit": "contain",
       "groupId": "apps",
       "groupLabel": "应用与媒体",
       "description": "AI 开源项目趋势雷达与每日摘要",
@@ -2429,8 +2481,8 @@
       "isHealthEndpoint": false,
       "status": "up",
       "lastCode": 401,
-      "lastResponseTime": 198,
-      "lastUpdated": "2026-12-27T02:29:27.723Z",
+      "lastResponseTime": 194,
+      "lastUpdated": "2026-12-28T02:47:52.859Z",
       "startTime": "2026-12-14T13:52:44.969Z",
       "uptime": {
         "day": "100.00%",
@@ -2451,17 +2503,6 @@
       },
       "dailyMinutesDown": {},
       "days": [
-        {
-          "date": "2026-11-28",
-          "status": "nodata",
-          "uptimePct": null,
-          "downMinutes": 0,
-          "avgResponseTime": null,
-          "minResponseTime": null,
-          "maxResponseTime": null,
-          "lastCode": null,
-          "checksCount": 0
-        },
         {
           "date": "2026-11-29",
           "status": "nodata",
@@ -2780,9 +2821,28 @@
           "maxResponseTime": 198,
           "lastCode": 401,
           "checksCount": 1
+        },
+        {
+          "date": "2026-12-28",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 194,
+          "minResponseTime": 194,
+          "maxResponseTime": 194,
+          "lastCode": 401,
+          "checksCount": 1
         }
       ],
       "checks": [
+        {
+          "hash": "1d13defa",
+          "timestamp": "2026-12-28T02:47:52Z",
+          "date": "2026-12-28",
+          "status": "up",
+          "code": 401,
+          "responseTime": 194
+        },
         {
           "hash": "ef3167ca",
           "timestamp": "2026-12-27T02:29:27Z",
@@ -2900,6 +2960,8 @@
     {
       "name": "IT-Tools",
       "slug": "it-tools",
+      "iconUrl": "/icons/it-tools.png",
+      "iconFit": "contain",
       "groupId": "tools",
       "groupLabel": "开发工具",
       "description": "常用开发者编码与格式转换工具集",
@@ -2909,8 +2971,8 @@
       "isHealthEndpoint": false,
       "status": "up",
       "lastCode": 200,
-      "lastResponseTime": 596,
-      "lastUpdated": "2026-12-27T02:29:28.344Z",
+      "lastResponseTime": 515,
+      "lastUpdated": "2026-12-28T02:47:53.404Z",
       "startTime": "2026-12-15T01:37:20.719Z",
       "uptime": {
         "day": "100.00%",
@@ -2927,21 +2989,10 @@
         "all": 277,
         "min": 109,
         "max": 596,
-        "p75": 309
+        "p75": 440
       },
       "dailyMinutesDown": {},
       "days": [
-        {
-          "date": "2026-11-28",
-          "status": "nodata",
-          "uptimePct": null,
-          "downMinutes": 0,
-          "avgResponseTime": null,
-          "minResponseTime": null,
-          "maxResponseTime": null,
-          "lastCode": null,
-          "checksCount": 0
-        },
         {
           "date": "2026-11-29",
           "status": "nodata",
@@ -3260,9 +3311,28 @@
           "maxResponseTime": 596,
           "lastCode": 200,
           "checksCount": 1
+        },
+        {
+          "date": "2026-12-28",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 515,
+          "minResponseTime": 515,
+          "maxResponseTime": 515,
+          "lastCode": 200,
+          "checksCount": 1
         }
       ],
       "checks": [
+        {
+          "hash": "497843d9",
+          "timestamp": "2026-12-28T02:47:53Z",
+          "date": "2026-12-28",
+          "status": "up",
+          "code": 200,
+          "responseTime": 515
+        },
         {
           "hash": "fadb2531",
           "timestamp": "2026-12-27T02:29:28Z",
@@ -3372,6 +3442,8 @@
     {
       "name": "Omni-Tools",
       "slug": "omni-tools",
+      "iconUrl": "/icons/omni-tools.png",
+      "iconFit": "contain",
       "groupId": "tools",
       "groupLabel": "开发工具",
       "description": "轻量级纯前端多合一效率工具箱",
@@ -3381,8 +3453,8 @@
       "isHealthEndpoint": false,
       "status": "up",
       "lastCode": 200,
-      "lastResponseTime": 685,
-      "lastUpdated": "2026-12-27T02:29:29.055Z",
+      "lastResponseTime": 539,
+      "lastUpdated": "2026-12-28T02:47:53.973Z",
       "startTime": "2026-12-15T01:37:21.516Z",
       "uptime": {
         "day": "100.00%",
@@ -3399,21 +3471,10 @@
         "all": 239,
         "min": 101,
         "max": 685,
-        "p75": 228
+        "p75": 248
       },
       "dailyMinutesDown": {},
       "days": [
-        {
-          "date": "2026-11-28",
-          "status": "nodata",
-          "uptimePct": null,
-          "downMinutes": 0,
-          "avgResponseTime": null,
-          "minResponseTime": null,
-          "maxResponseTime": null,
-          "lastCode": null,
-          "checksCount": 0
-        },
         {
           "date": "2026-11-29",
           "status": "nodata",
@@ -3732,9 +3793,28 @@
           "maxResponseTime": 685,
           "lastCode": 200,
           "checksCount": 1
+        },
+        {
+          "date": "2026-12-28",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 539,
+          "minResponseTime": 539,
+          "maxResponseTime": 539,
+          "lastCode": 200,
+          "checksCount": 1
         }
       ],
       "checks": [
+        {
+          "hash": "ef7aac3b",
+          "timestamp": "2026-12-28T02:47:53Z",
+          "date": "2026-12-28",
+          "status": "up",
+          "code": 200,
+          "responseTime": 539
+        },
         {
           "hash": "95ba8838",
           "timestamp": "2026-12-27T02:29:29Z",
@@ -3844,6 +3924,8 @@
     {
       "name": "JSON Crack",
       "slug": "json-crack",
+      "iconUrl": "/icons/json-crack.png",
+      "iconFit": "cover",
       "groupId": "tools",
       "groupLabel": "开发工具",
       "description": "JSON 结构可视化图谱与解析工具",
@@ -3853,8 +3935,8 @@
       "isHealthEndpoint": false,
       "status": "up",
       "lastCode": 200,
-      "lastResponseTime": 313,
-      "lastUpdated": "2026-12-27T02:29:29.395Z",
+      "lastResponseTime": 347,
+      "lastUpdated": "2026-12-28T02:47:54.352Z",
       "startTime": "2026-12-15T01:37:22.053Z",
       "uptime": {
         "day": "100.00%",
@@ -3871,21 +3953,10 @@
         "all": 276,
         "min": 117,
         "max": 763,
-        "p75": 313
+        "p75": 347
       },
       "dailyMinutesDown": {},
       "days": [
-        {
-          "date": "2026-11-28",
-          "status": "nodata",
-          "uptimePct": null,
-          "downMinutes": 0,
-          "avgResponseTime": null,
-          "minResponseTime": null,
-          "maxResponseTime": null,
-          "lastCode": null,
-          "checksCount": 0
-        },
         {
           "date": "2026-11-29",
           "status": "nodata",
@@ -4204,9 +4275,28 @@
           "maxResponseTime": 313,
           "lastCode": 200,
           "checksCount": 1
+        },
+        {
+          "date": "2026-12-28",
+          "status": "up",
+          "uptimePct": 100,
+          "downMinutes": 0,
+          "avgResponseTime": 347,
+          "minResponseTime": 347,
+          "maxResponseTime": 347,
+          "lastCode": 200,
+          "checksCount": 1
         }
       ],
       "checks": [
+        {
+          "hash": "c0d609bb",
+          "timestamp": "2026-12-28T02:47:54Z",
+          "date": "2026-12-28",
+          "status": "up",
+          "code": 200,
+          "responseTime": 347
+        },
         {
           "hash": "bb1b4de1",
           "timestamp": "2026-12-27T02:29:29Z",

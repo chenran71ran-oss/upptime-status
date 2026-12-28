@@ -172,8 +172,17 @@
     return rem ? `${hours} 小时 ${rem} 分钟` : `${hours} 小时`;
   }
 
-  function getServiceIcon(slug) {
-    return ICONS[slug] || ICONS.default;
+  function getServiceIconHtml(service) {
+    if (service?.iconUrl) {
+      const fitCls = service.iconFit === "cover" ? "is-cover" : "is-contain";
+      return `<img class="service-icon-img ${fitCls}" src="${escapeHtml(service.iconUrl)}" alt="" loading="lazy" decoding="async" />`;
+    }
+    return ICONS[service?.slug] || ICONS.default;
+  }
+
+  function getServiceIconBoxClass(service) {
+    if (!service?.iconUrl) return "";
+    return service.iconFit === "cover" ? "has-img is-fullbleed" : "has-img";
   }
 
   function toggleTheme() {
@@ -381,7 +390,7 @@
           <article class="service-card ${statusClass(s.status)}" tabindex="0" role="button" data-slug="${escapeHtml(s.slug)}" aria-label="查看 ${escapeHtml(s.name)} 详情">
             <div class="card-head">
               <div class="card-title-wrap">
-                <span class="service-icon" aria-hidden="true">${getServiceIcon(s.slug)}</span>
+                <span class="service-icon ${getServiceIconBoxClass(s)}" aria-hidden="true">${getServiceIconHtml(s)}</span>
                 <div class="card-names">
                   <div class="card-name-row">
                     <h2 class="card-name">${escapeHtml(s.name)}</h2>
@@ -631,7 +640,8 @@
     if (!s) return;
     state.activeModalSlug = slug;
 
-    el.modalIcon.innerHTML = getServiceIcon(s.slug);
+    el.modalIcon.className = `service-icon modal-icon ${getServiceIconBoxClass(s)}`;
+    el.modalIcon.innerHTML = getServiceIconHtml(s);
     el.modalServiceName.textContent = s.name;
     el.modalStatusPill.className = `status-pill ${statusClass(s.status)}`;
     el.modalStatusPill.textContent = statusLabel(s.status);

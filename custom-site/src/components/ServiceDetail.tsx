@@ -9,12 +9,11 @@ import type {
 } from "@shared/contracts";
 import { PERIOD_CONFIG } from "@shared/services";
 import { useQuery } from "@tanstack/react-query";
-import { Globe, X } from "lucide-react";
+import { Check, Globe, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import { fetchServiceDetail } from "../lib/api";
 import {
-  formatDateParts,
   formatFullDateTime,
   formatLocalMonthDay,
   formatRelativeTime,
@@ -118,12 +117,12 @@ function LatencyChartSection({
   }
 
   // >= 2 samples: compute true timestamp-proportional X coordinates & break curve on large gaps
-  const W = 680;
-  const H = 180;
-  const padL = 46;
-  const padR = 16;
-  const padT = 16;
-  const padB = 28;
+  const W = 600;
+  const H = 158;
+  const padL = 44;
+  const padR = 14;
+  const padT = 14;
+  const padB = 26;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
@@ -539,223 +538,243 @@ export function ServiceDetail({
                       </div>
                     </div>
 
-                    <a
-                      className="btn btn-secondary visit-service"
-                      href={activeService.visitUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`访问 ${activeService.name}（新窗口）`}
-                    >
-                      访问服务
-                    </a>
-                    <Dialog.Close asChild>
-                      <button type="button" className="icon-btn" aria-label="关闭详情">
-                        <X size={16} strokeWidth={2} />
-                      </button>
-                    </Dialog.Close>
-                  </div>
-
-                  <div className="detail-body">
-                    <div className="detail-kpis">
-                      <div className="kpi-tile">
-                        <div className="kpi-label">最近响应</div>
-                        <MetricNumber
-                          value={activeService.lastCheck.latencyMs}
-                          suffix=" ms"
-                          className="kpi-value"
-                        />
-                        <div className="kpi-sub metric">
-                          {activeService.lastCheck.code !== null
-                            ? `HTTP ${activeService.lastCheck.code}`
-                            : "—"}
-                        </div>
-                      </div>
-
-                      <div className="kpi-tile">
-                        <div className="kpi-label">
-                          {PERIOD_CONFIG.find((p) => p.key === range)?.label}可用率
-                        </div>
-                        <MetricNumber
-                          value={metric?.uptimePct}
-                          decimals={2}
-                          suffix="%"
-                          className="kpi-value"
-                        />
-                        <div className="kpi-sub metric">
-                          平均 {metric?.avgMs == null ? "—" : `${metric.avgMs} ms`}
-                        </div>
-                      </div>
-
-                      <div className="kpi-tile">
-                        <div className="kpi-label">采样覆盖率</div>
-                        <MetricNumber
-                          value={metric?.coveragePct}
-                          decimals={1}
-                          suffix="%"
-                          className="kpi-value"
-                        />
-                        <div className="kpi-sub metric">
-                          已检测 {metric?.sampleCount ?? 0} 次
-                        </div>
-                      </div>
-
-                      <div className="kpi-tile">
-                        <div className="kpi-label">最近检测</div>
-                        <div className="kpi-value metric" style={{ fontSize: 15, paddingTop: 2 }}>
-                          {formatRelativeTime(activeService.lastCheck.checkedAt)}
-                        </div>
-                        <div className="kpi-sub metric">
-                          {formatShortDateTime(activeService.lastCheck.checkedAt)}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="detail-section-head">
-                        <h3 className="detail-section-title">响应时间趋势</h3>
-                        <SegmentedControl
-                          options={periodOptions}
-                          value={range}
-                          onChange={setRange}
-                          layoutId="detail-period-pill"
-                          ariaLabel="详情统计周期"
-                          size="sm"
-                        />
-                      </div>
-
-                      <LatencyChartSection
-                        series={series}
-                        trend={detailQuery.data?.trend}
-                        intervalSeconds={intervalSeconds}
-                        metric={metric}
-                        serviceName={activeService.name}
-                        range={range}
-                        onSwitchToWeek={() => setRange("week")}
+                    <div className="detail-header-period">
+                      <SegmentedControl
+                        options={periodOptions}
+                        value={range}
+                        onChange={setRange}
+                        layoutId="detail-period-pill"
+                        ariaLabel="详情统计周期"
+                        size="sm"
                       />
                     </div>
 
-                    <div>
-                      <div className="detail-section-head">
-                        <h3 className="detail-section-title">历史可用性</h3>
-                        <div className="legend-row">
-                          <span className="legend-item">
-                            <span className="legend-swatch is-up" />
-                            <span>正常</span>
-                          </span>
-                          {hasUnmonitored && (
-                            <span className="legend-item">
-                              <span className="legend-swatch is-unmonitored" />
-                              <span>尚未监控</span>
-                            </span>
-                          )}
-                          {hasGap && (
-                            <span className="legend-item">
-                              <span className="legend-swatch is-gap" />
-                              <span>暂无数据</span>
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="detail-availability-box">
-                        <HeartbeatBar
-                          mode={range}
-                          timelines={activeService.timelines}
-                          heartbeats={series}
-                          startTime={activeService.startTime}
-                          intervalSeconds={intervalSeconds}
-                          serviceName={activeService.name}
-                          showHttpCode
-                        />
-                      </div>
+                    <div className="detail-head-actions">
+                      <a
+                        className="btn btn-secondary visit-service"
+                        href={activeService.visitUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`访问 ${activeService.name}（新窗口）`}
+                      >
+                        访问服务
+                      </a>
+                      <Dialog.Close asChild>
+                        <button type="button" className="icon-btn" aria-label="关闭详情">
+                          <X size={16} strokeWidth={2} />
+                        </button>
+                      </Dialog.Close>
                     </div>
+                  </div>
 
-                    {relatedIncidents.length > 0 && (
-                      <div>
-                        <div className="detail-section-head">
-                          <h3 className="detail-section-title">最近故障记录</h3>
-                          <span className="detail-section-meta metric">
-                            {relatedIncidents.length} 起
-                          </span>
-                        </div>
-                        <div className="timeline-list">
-                          {relatedIncidents.slice(0, 3).map((inc) => (
-                            <div key={inc.number} className="incident-card" style={{ padding: 14 }}>
-                              <div className="incident-card-head">
-                                <span style={{ fontWeight: 600 }}>
-                                  {incidentTitle(inc.title)}
-                                </span>
-                                <span
-                                  className={`status-indicator ${
-                                    inc.state === "open" ? "is-down" : "is-up"
-                                  }`}
-                                >
-                                  <span className="status-dot" />
-                                  <span>{inc.state === "open" ? "处理中" : "已恢复"}</span>
-                                </span>
-                              </div>
-                              <div className="incident-meta metric">
-                                {formatFullDateTime(inc.createdAt)}
-                              </div>
+                  <div className="detail-body">
+                    <div className="detail-bento">
+                      {/* Left Primary Column: KPI Strip + Trend Chart + Availability Bars */}
+                      <div className="detail-col-main">
+                        <div className="detail-kpis">
+                          <div className="kpi-tile">
+                            <div className="kpi-label">最近响应</div>
+                            <MetricNumber
+                              value={activeService.lastCheck.latencyMs}
+                              suffix=" ms"
+                              className="kpi-value"
+                            />
+                            <div className="kpi-sub metric">
+                              {activeService.lastCheck.code !== null
+                                ? `HTTP ${activeService.lastCheck.code}`
+                                : "—"}
                             </div>
-                          ))}
+                          </div>
+
+                          <div className="kpi-tile">
+                            <div className="kpi-label">
+                              {PERIOD_CONFIG.find((p) => p.key === range)?.label}可用率
+                            </div>
+                            <MetricNumber
+                              value={metric?.uptimePct}
+                              decimals={2}
+                              suffix="%"
+                              className="kpi-value"
+                            />
+                            <div className="kpi-sub metric">
+                              平均 {metric?.avgMs == null ? "—" : `${metric.avgMs} ms`}
+                            </div>
+                          </div>
+
+                          <div className="kpi-tile">
+                            <div className="kpi-label">采样覆盖率</div>
+                            <MetricNumber
+                              value={metric?.coveragePct}
+                              decimals={1}
+                              suffix="%"
+                              className="kpi-value"
+                            />
+                            <div className="kpi-sub metric">
+                              已检测 {metric?.sampleCount ?? 0} 次
+                            </div>
+                          </div>
+
+                          <div className="kpi-tile">
+                            <div className="kpi-label">最近检测</div>
+                            <div className="kpi-value metric kpi-value-rel">
+                              {formatRelativeTime(activeService.lastCheck.checkedAt)}
+                            </div>
+                            <div className="kpi-sub metric">
+                              {formatShortDateTime(activeService.lastCheck.checkedAt)}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="detail-section-head">
+                            <h3 className="detail-section-title">响应时间趋势</h3>
+                          </div>
+
+                          <LatencyChartSection
+                            series={series}
+                            trend={detailQuery.data?.trend}
+                            intervalSeconds={intervalSeconds}
+                            metric={metric}
+                            serviceName={activeService.name}
+                            range={range}
+                            onSwitchToWeek={() => setRange("week")}
+                          />
+                        </div>
+
+                        <div>
+                          <div className="detail-section-head">
+                            <h3 className="detail-section-title">历史可用性</h3>
+                            <div className="legend-row">
+                              <span className="legend-item">
+                                <span className="legend-swatch is-up" />
+                                <span>正常</span>
+                              </span>
+                              {hasUnmonitored && (
+                                <span className="legend-item">
+                                  <span className="legend-swatch is-unmonitored" />
+                                  <span>尚未监控</span>
+                                </span>
+                              )}
+                              {hasGap && (
+                                <span className="legend-item">
+                                  <span className="legend-swatch is-gap" />
+                                  <span>暂无数据</span>
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="detail-availability-box">
+                            <HeartbeatBar
+                              mode={range}
+                              timelines={activeService.timelines}
+                              heartbeats={series}
+                              startTime={activeService.startTime}
+                              intervalSeconds={intervalSeconds}
+                              serviceName={activeService.name}
+                              showHttpCode
+                            />
+                          </div>
                         </div>
                       </div>
-                    )}
 
-                    <div>
-                      <div className="detail-section-head">
-                        <h3 className="detail-section-title">最近检测记录</h3>
-                        <span className="detail-section-meta metric">
-                          最近 {Math.min(15, series.length)} 次
-                        </span>
-                      </div>
-                      <div className="checks-table-wrap">
-                        <table className="checks-table">
-                          <thead>
-                            <tr>
-                              <th>检测时间</th>
-                              <th>状态</th>
-                              <th>状态码</th>
-                              <th>响应耗时</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {series.length === 0 ? (
-                              <tr>
-                                <td
-                                  colSpan={4}
-                                  style={{ textAlign: "center", color: "var(--text-tertiary)" }}
-                                >
-                                  暂无检测记录
-                                </td>
-                              </tr>
-                            ) : (
-                              series.slice(0, 15).map((row) => {
-                                const parts = formatDateParts(row.checkedAt);
-                                return (
-                                  <tr key={row.id}>
-                                    <td className="metric check-time-cell">
-                                      <span>{parts.date}</span>
-                                      <span className="check-time-sub">{parts.time}</span>
-                                    </td>
-                                    <td>
-                                      <span className={`status-indicator is-${row.status}`}>
-                                        <span className="status-dot" />
-                                        <span>{statusLabel(row.status)}</span>
-                                      </span>
-                                    </td>
-                                    <td className="metric">
-                                      {row.code !== null ? `HTTP ${row.code}` : "—"}
-                                    </td>
-                                    <td className="metric">
-                                      {row.latencyMs !== null ? `${row.latencyMs} ms` : "—"}
+                      {/* Right Side Column: Recent Checks + Incident Status */}
+                      <div className="detail-col-side">
+                        <div className="detail-side-checks">
+                          <div className="detail-section-head">
+                            <h3 className="detail-section-title">最近检测记录</h3>
+                            <span className="detail-section-meta metric">
+                              最近 {Math.min(9, series.length)} 次
+                            </span>
+                          </div>
+                          <div className="checks-table-wrap">
+                            <table className="checks-table">
+                              <thead>
+                                <tr>
+                                  <th>检测时间</th>
+                                  <th>状态</th>
+                                  <th>状态码</th>
+                                  <th className="col-num">耗时</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {series.length === 0 ? (
+                                  <tr>
+                                    <td
+                                      colSpan={4}
+                                      style={{ textAlign: "center", color: "var(--text-tertiary)" }}
+                                    >
+                                      暂无检测记录
                                     </td>
                                   </tr>
-                                );
-                              })
-                            )}
-                          </tbody>
-                        </table>
+                                ) : (
+                                  series.slice(0, 9).map((row) => (
+                                    <tr key={row.id}>
+                                      <td
+                                        className="metric"
+                                        title={formatFullDateTime(row.checkedAt)}
+                                      >
+                                        {formatShortDateTime(row.checkedAt)}
+                                      </td>
+                                      <td>
+                                        <span className={`status-indicator is-${row.status}`}>
+                                          <span className="status-dot" />
+                                          <span>{statusLabel(row.status)}</span>
+                                        </span>
+                                      </td>
+                                      <td className="metric">
+                                        {row.code !== null ? `HTTP ${row.code}` : "—"}
+                                      </td>
+                                      <td className="metric col-num">
+                                        {row.latencyMs !== null ? `${row.latencyMs} ms` : "—"}
+                                      </td>
+                                    </tr>
+                                  ))
+                                )}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+
+                        {relatedIncidents.length > 0 ? (
+                          <div className="detail-side-incidents">
+                            <div className="detail-section-head">
+                              <h3 className="detail-section-title">最近故障记录</h3>
+                              <span className="detail-section-meta metric">
+                                {relatedIncidents.length} 起
+                              </span>
+                            </div>
+                            <div className="timeline-list">
+                              {relatedIncidents.slice(0, 2).map((inc) => (
+                                <div key={inc.number} className="detail-incident-mini">
+                                  <div className="incident-card-head" style={{ marginBottom: 3 }}>
+                                    <span className="detail-incident-title">
+                                      {incidentTitle(inc.title)}
+                                    </span>
+                                    <span
+                                      className={`status-indicator ${
+                                        inc.state === "open" ? "is-down" : "is-up"
+                                      }`}
+                                    >
+                                      <span className="status-dot" />
+                                      <span>{inc.state === "open" ? "处理中" : "已恢复"}</span>
+                                    </span>
+                                  </div>
+                                  <div className="detail-incident-time metric">
+                                    {formatShortDateTime(inc.createdAt)}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="detail-calm-card">
+                            <span className="detail-calm-icon" aria-hidden="true">
+                              <Check size={14} strokeWidth={2.5} />
+                            </span>
+                            <span className="detail-calm-text">近期无故障记录</span>
+                            <span className="detail-calm-meta">运行平稳</span>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>

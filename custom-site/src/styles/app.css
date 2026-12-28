@@ -102,18 +102,20 @@ button, input {
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  background: var(--text);
-  color: var(--success-bar);
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 
 [data-theme="dark"] .brand-mark {
-  background: #1e1e24;
-  border: 1px solid var(--hairline);
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 .brand-title {

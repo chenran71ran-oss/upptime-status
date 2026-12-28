@@ -4,7 +4,6 @@ import type { BarMode, PeriodKey, StatusServiceV2 } from "@shared/contracts";
 import { GROUP_ORDER, PERIOD_CONFIG } from "@shared/services";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Activity,
   Check,
   Moon,
   RefreshCw,
@@ -15,6 +14,7 @@ import {
 } from "lucide-react";
 import { LayoutGroup, MotionConfig } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BrandLogo } from "./components/BrandLogo";
 import { IncidentTimeline } from "./components/IncidentTimeline";
 import { SegmentedControl, type SegmentedOption } from "./components/SegmentedControl";
 import { ServiceCard } from "./components/ServiceCard";
@@ -289,9 +289,9 @@ export function App() {
                 }}
               >
                 <span className="brand-mark" aria-hidden="true">
-                  <Activity size={17} strokeWidth={2.3} />
+                  <BrandLogo size={32} />
                 </span>
-                <span className="brand-title">{data?.site.name || "服务状态"}</span>
+                <span className="brand-title">{data?.site.name || "Cloudflare Status"}</span>
               </a>
 
               <div className="topbar-nav-wrap">

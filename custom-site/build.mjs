@@ -54,7 +54,7 @@ export function parseSimpleUpptimeRc(ymlText) {
     owner: "chenran71ran-oss",
     repo: "upptime-status",
     cname: "status.chenran71ran.cc",
-    siteName: "服务状态",
+    siteName: "Cloudflare Status",
     introTitle: "服务运行概览",
     introMessage:
       "查看各项服务的可用率、响应时间和故障记录。检测以服务入口或健康检查接口的响应为准，不涵盖登录后的功能。",

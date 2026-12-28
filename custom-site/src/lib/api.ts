@@ -211,7 +211,7 @@ export function adaptStatusPayload(raw: any): StatusResponseV2 {
     },
     site: raw.site || {
       cname: "status.chenran71ran.cc",
-      name: "服务状态",
+      name: "Cloudflare Status",
       introTitle: "服务运行概览",
       introMessage: "查看各项服务的可用率、响应时间和故障记录。",
     },

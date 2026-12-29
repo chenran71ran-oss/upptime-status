@@ -1,6 +1,6 @@
 import type { BarMode, HeartbeatSample, PeriodKey, TimelineBucket } from "@shared/contracts";
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   formatBucketRange,
   formatFullDateTime,
@@ -65,7 +65,8 @@ function buildHeartbeatBars(heartbeats: HeartbeatSample[], highFreq: boolean): B
       id: h.id,
       status: h.status === "unknown" ? "gap" : h.status,
       rangeLabel: formatFullDateTime(h.checkedAt),
-      uptimePct: h.status === "down" ? 0 : h.status === "up" ? 100 : h.status === "degraded" ? 50 : null,
+      uptimePct:
+        h.status === "down" ? 0 : h.status === "up" || h.status === "degraded" ? 100 : null,
       avgMs: h.latencyMs,
       maxMs: h.latencyMs,
       lastCode: h.code,
@@ -98,7 +99,7 @@ export function HeartbeatBar({
     if (mode === "heartbeat") {
       return buildHeartbeatBars(heartbeats, highFreq);
     }
-    const list = timelines[mode] || timelines.month || [];
+    const list = timelines[mode] || [];
     return list.map((b) => ({
       id: b.id,
       status: b.status,
@@ -113,6 +114,10 @@ export function HeartbeatBar({
       endAt: b.endAt,
     }));
   }, [mode, timelines, heartbeats, highFreq]);
+
+  useEffect(() => {
+    setActiveIdx(null);
+  }, [mode]);
 
   const updatePointerAtClientX = useCallback(
     (clientX: number) => {

@@ -13,6 +13,7 @@ interface StatusBannerProps {
   data: StatusResponseV2;
   freshness: DataFreshness;
   period: PeriodKey;
+  nowMs?: number;
   onJumpIncidents: () => void;
   children: React.ReactNode;
 }
@@ -21,6 +22,7 @@ export function StatusBanner({
   data,
   freshness,
   period,
+  nowMs,
   onJumpIncidents,
   children,
 }: StatusBannerProps) {
@@ -79,7 +81,7 @@ export function StatusBanner({
               <Clock size={12} strokeWidth={2} aria-hidden="true" />
               <span>
                 {subPrefix}
-                最近检测：{formatRelativeTime(freshness.lastCheckAt)}
+                最近检测：{formatRelativeTime(freshness.lastCheckAt, nowMs)}
               </span>
             </div>
           </div>

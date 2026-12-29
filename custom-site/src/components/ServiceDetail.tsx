@@ -4,15 +4,22 @@ import type {
   IncidentV2,
   PeriodKey,
   PeriodMetric,
-  StatusResponseV2,
   StatusServiceV2,
 } from "@shared/contracts";
 import { PERIOD_CONFIG } from "@shared/services";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Globe, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
-import { fetchServiceDetail } from "../lib/api";
+import {
+  VersionAheadError,
+  compareVersion,
+  fetchServiceDetailResult,
+  sameVersion,
+  type Representation,
+  type ServiceDetailResult,
+  type Version,
+} from "../lib/api";
 import {
   formatFullDateTime,
   formatLocalMonthDay,
@@ -33,11 +40,15 @@ interface OriginOffset {
 
 interface ServiceDetailProps {
   service: StatusServiceV2 | null;
-  source: StatusResponseV2["source"];
+  representation: Representation;
+  overviewVersion: Version | null;
+  versionToken: readonly [Representation, string | number, string | number] | null;
   intervalSeconds: number;
   incidents: IncidentV2[];
   initialPeriod: PeriodKey;
+  nowMs?: number;
   originOffset: OriginOffset | null;
+  onAheadVersion?: (version: Version) => void;
   onClose: () => void;
 }
 
@@ -59,6 +70,11 @@ function LatencyChartSection({
   onSwitchToWeek: () => void;
 }) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    setHoverIdx(null);
+  }, [serviceName, range]);
+
   const chartSource = trend?.points?.length ? trend.points : series;
   const effectiveIntervalSec = trend?.intervalSeconds ?? intervalSeconds;
   const isAggregated = Boolean(trend?.points?.length);
@@ -68,7 +84,8 @@ function LatencyChartSection({
       .filter(
         (s) =>
           typeof s.latencyMs === "number" &&
-          s.latencyMs > 0 &&
+          Number.isFinite(s.latencyMs) &&
+          s.latencyMs >= 0 &&
           Number.isFinite(Date.parse(s.checkedAt))
       )
       .sort((a, b) => Date.parse(a.checkedAt) - Date.parse(b.checkedAt));
@@ -276,6 +293,7 @@ function LatencyChartSection({
         onPointerMove={(e) => handleScrub(e.clientX, e.currentTarget)}
         onPointerDown={(e) => handleScrub(e.clientX, e.currentTarget)}
         onPointerLeave={() => setHoverIdx(null)}
+        onPointerCancel={() => setHoverIdx(null)}
       >
         <defs>
           <linearGradient id="v2LatencyFill" x1="0" y1="0" x2="0" y2="1">
@@ -415,20 +433,28 @@ function LatencyChartSection({
 
 export function ServiceDetail({
   service,
-  source,
+  representation,
+  overviewVersion,
+  versionToken,
   intervalSeconds,
   incidents,
   initialPeriod,
+  nowMs,
   originOffset,
+  onAheadVersion,
   onClose,
 }: ServiceDetailProps) {
+  const queryClient = useQueryClient();
   const [range, setRange] = useState<PeriodKey>(initialPeriod);
   const [syncedTarget, setSyncedTarget] = useState<{ slug: string | null; initialPeriod: PeriodKey }>(() => ({
     slug: service?.slug ?? null,
     initialPeriod,
   }));
   const currentSlug = service?.slug ?? null;
-  if (syncedTarget.slug !== currentSlug || syncedTarget.initialPeriod !== initialPeriod) {
+  const needsSync = syncedTarget.slug !== currentSlug || syncedTarget.initialPeriod !== initialPeriod;
+  // Use effectiveRange synchronously on the very first render pass so opening after 24h never fires a spurious month request
+  const effectiveRange: PeriodKey = needsSync ? initialPeriod : range;
+  if (needsSync) {
     setSyncedTarget({ slug: currentSlug, initialPeriod });
     setRange(initialPeriod);
   }
@@ -444,35 +470,97 @@ export function ServiceDetail({
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  const detailQuery = useQuery({
-    queryKey: ["service-detail", service?.slug, range, source],
-    enabled: Boolean(service),
-    queryFn: ({ signal }) =>
-      fetchServiceDetail(service as StatusServiceV2, range, source, signal),
-    staleTime: 60_000,
-    placeholderData: (prev) => prev,
+  // R6: Single version-driven query key. Overview discovers the version; changing versionToken
+  // automatically triggers exactly 1 detail fetch with zero duplicate invalidations or effects.
+  const detailQueryKey = useMemo(
+    () => ["service-detail", currentSlug, effectiveRange, ...(versionToken ?? ["none"])] as const,
+    [currentSlug, effectiveRange, versionToken]
+  );
+
+  const detailQuery = useQuery<ServiceDetailResult>({
+    queryKey: detailQueryKey,
+    enabled: Boolean(service && versionToken),
+    queryFn: async ({ signal }) => {
+      const res = await fetchServiceDetailResult(
+        service as StatusServiceV2,
+        effectiveRange,
+        representation,
+        overviewVersion,
+        signal,
+        { isKnownValidSlug: true }
+      );
+      if (overviewVersion !== null) {
+        if (!res.version) {
+          throw new Error("已版本化主视图拒绝未版本化详情");
+        }
+        const cmp = compareVersion(res.version, overviewVersion);
+        if (cmp < 0) {
+          throw new Error("详情版本落后于当前总览版本");
+        }
+        if (cmp > 0) {
+          onAheadVersion?.(res.version);
+          throw new VersionAheadError(res.version);
+        }
+      }
+      return res;
+    },
+    staleTime: representation === "static" ? 60_000 : Infinity,
+    gcTime: 120_000,
+    refetchInterval: false,
+    refetchOnWindowFocus: false,
+    retry: (failureCount, err) => !(err instanceof VersionAheadError) && failureCount < 1,
   });
 
-  const activeService = service ? (detailQuery.data?.service ?? service) : null;
-  const series = service ? (detailQuery.data?.series ?? service.heartbeats) : [];
+  // Cancel departing in-flight detail requests when closing modal, switching slug/range, or version advancing
+  useEffect(() => {
+    if (!currentSlug || !versionToken) return;
+    return () => {
+      void queryClient.cancelQueries({ queryKey: detailQueryKey, exact: true });
+    };
+  }, [currentSlug, versionToken, detailQueryKey, queryClient]);
 
+  // R8 strict same-version merge gate: NEVER mix versions (no >=, no slot-only, no unversioned-into-versioned)
+  const matchedDetail = useMemo(() => {
+    const d = detailQuery.data;
+    if (!d || d.slug !== currentSlug || d.range !== effectiveRange) return undefined;
+    if (overviewVersion !== null) {
+      return sameVersion(d.version, overviewVersion) ? d : undefined;
+    }
+    return d.version === null && d.representation === representation ? d : undefined;
+  }, [detailQuery.data, currentSlug, effectiveRange, overviewVersion, representation]);
+
+  const activeService = service ? (matchedDetail?.service ?? service) : null;
+  // Never pretend 36 heartbeats are a full 30d/range series when Worker detail is loading or failed
+  const series = service
+    ? matchedDetail?.series ?? (representation === "static" ? service.heartbeats : [])
+    : [];
+
+  const incidentPool = matchedDetail?.incidents ?? incidents;
   const relatedIncidents = useMemo(() => {
     if (!activeService) return [];
-    return incidents.filter(
+    return incidentPool.filter(
       (i) =>
         i.affectedSlugs?.includes(activeService.slug) ||
         i.title.toLowerCase().includes(activeService.name.toLowerCase()) ||
         i.title.toLowerCase().includes(activeService.slug.toLowerCase())
     );
-  }, [incidents, activeService]);
+  }, [incidentPool, activeService]);
 
-  const metric = activeService?.metrics[range] || activeService?.metrics.all;
+  const metric =
+    matchedDetail?.metric ??
+    (effectiveRange === initialPeriod || representation === "static"
+      ? service?.metrics[effectiveRange]
+      : undefined);
   const periodOptions = PERIOD_CONFIG.map((p) => ({
     value: p.key as PeriodKey,
     label: p.shortLabel,
   }));
 
-  const activeTimeline = activeService?.timelines[range] || [];
+  const activeTimeline =
+    matchedDetail?.timeline ??
+    (effectiveRange === initialPeriod || representation === "static"
+      ? service?.timelines[effectiveRange] ?? []
+      : []);
   const hasUnmonitored = activeTimeline.some((b) => b.status === "unmonitored");
   const hasGap = activeTimeline.some((b) => b.status === "gap");
 
@@ -561,7 +649,7 @@ export function ServiceDetail({
                     <div className="detail-header-period">
                       <SegmentedControl
                         options={periodOptions}
-                        value={range}
+                        value={effectiveRange}
                         onChange={setRange}
                         layoutId="detail-period-pill"
                         ariaLabel="详情统计周期"
@@ -608,7 +696,7 @@ export function ServiceDetail({
 
                           <div className="kpi-tile">
                             <div className="kpi-label">
-                              {PERIOD_CONFIG.find((p) => p.key === range)?.label}可用率
+                              {PERIOD_CONFIG.find((p) => p.key === effectiveRange)?.label}可用率
                             </div>
                             <MetricNumber
                               value={metric?.uptimePct}
@@ -637,7 +725,7 @@ export function ServiceDetail({
                           <div className="kpi-tile">
                             <div className="kpi-label">最近检测</div>
                             <div className="kpi-value metric kpi-value-rel">
-                              {formatRelativeTime(activeService.lastCheck.checkedAt)}
+                              {formatRelativeTime(activeService.lastCheck.checkedAt, nowMs)}
                             </div>
                             <div className="kpi-sub metric">
                               {formatShortDateTime(activeService.lastCheck.checkedAt)}
@@ -652,11 +740,11 @@ export function ServiceDetail({
 
                           <LatencyChartSection
                             series={series}
-                            trend={detailQuery.data?.trend}
+                            trend={matchedDetail?.trend}
                             intervalSeconds={intervalSeconds}
                             metric={metric}
                             serviceName={activeService.name}
-                            range={range}
+                            range={effectiveRange}
                             onSwitchToWeek={() => setRange("week")}
                           />
                         </div>
@@ -685,7 +773,7 @@ export function ServiceDetail({
                           </div>
                           <div className="detail-availability-box">
                             <HeartbeatBar
-                              mode={range}
+                              mode={effectiveRange}
                               timelines={activeService.timelines}
                               heartbeats={series}
                               startTime={activeService.startTime}

@@ -119,7 +119,7 @@ function parseHistoryYaml(ymlText) {
     url: out.url || "",
     status,
     code: Number.isFinite(code) && code > 0 ? code : null,
-    responseTime: Number.isFinite(rt) && rt > 0 ? rt : null,
+    responseTime: Number.isFinite(rt) && rt >= 0 ? rt : null,
     lastUpdated: out.lastUpdated || null,
     startTime: out.startTime || null,
   };
@@ -133,7 +133,7 @@ function parseCheckCommitMessage(msg) {
     return {
       status: m[1].toLowerCase(),
       code: Number.isFinite(code) && code > 0 ? code : null,
-      latencyMs: Number.isFinite(rt) && rt > 0 ? rt : null,
+      latencyMs: Number.isFinite(rt) && rt >= 0 ? rt : null,
     };
   }
   const simple = msg.match(/\bis\s+(up|down|degraded)\b/i);
@@ -188,7 +188,7 @@ function parsePercentOrNull(raw) {
 function parseMsOrNull(raw) {
   if (raw === null || raw === undefined || raw === "") return null;
   const n = Number(raw);
-  return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+  return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
 }
 
 function calcPercentile(values, p) {
@@ -300,24 +300,30 @@ function buildScheduledBuckets({
       continue;
     }
 
-    const rts = inBucket.map((c) => c.latencyMs).filter((v) => typeof v === "number" && v > 0);
+    const rts = inBucket.map((c) => c.latencyMs).filter((v) => typeof v === "number" && v >= 0);
     const avgMs = rts.length ? Math.round(rts.reduce((a, b) => a + b, 0) / rts.length) : null;
     const maxMs = rts.length ? Math.max(...rts) : null;
     const lastCode = inBucket.length ? inBucket[0].code : null;
     const downChecks = inBucket.filter((c) => c.status === "down").length;
     const degradedChecks = inBucket.filter((c) => c.status === "degraded").length;
     const bucketTotalMinutes = Math.max(1, stepMs / 60_000);
+    const clampedDownMinutes = Math.min(bucketTotalMinutes, Math.max(0, downMinutes));
 
     let status = "up";
-    if (downMinutes >= Math.min(60, bucketTotalMinutes * 0.25) || (downChecks > 0 && downChecks === inBucket.length)) {
+    if (
+      clampedDownMinutes >= bucketTotalMinutes ||
+      (downMinutes === 0 && downChecks > 0 && downChecks === inBucket.length)
+    ) {
       status = "down";
-    } else if (downMinutes > 0 || downChecks > 0 || degradedChecks > 0) {
+    } else if (clampedDownMinutes > 0 || downChecks > 0 || degradedChecks > 0) {
       status = "degraded";
     }
 
     let uptimePct = null;
-    if (downMinutes > 0) {
-      uptimePct = Number(Math.max(0, ((bucketTotalMinutes - downMinutes) / bucketTotalMinutes) * 100).toFixed(2));
+    if (clampedDownMinutes > 0) {
+      uptimePct = Number(
+        Math.max(0, ((bucketTotalMinutes - clampedDownMinutes) / bucketTotalMinutes) * 100).toFixed(2)
+      );
     } else if (inBucket.length > 0) {
       uptimePct = Number((((inBucket.length - downChecks) / inBucket.length) * 100).toFixed(2));
     }
@@ -388,7 +394,8 @@ function buildActualSampleBuckets(slug, periodKey, checks, windowStartMs, window
     startAt: c.checkedAt,
     endAt: c.checkedAt,
     status: c.status === "unknown" ? "gap" : c.status,
-    uptimePct: c.status === "down" ? 0 : c.status === "up" ? 100 : c.status === "degraded" ? 50 : null,
+    uptimePct:
+      c.status === "down" ? 0 : c.status === "up" || c.status === "degraded" ? 100 : null,
     coveragePct: 100,
     avgMs: c.latencyMs,
     maxMs: c.latencyMs,
@@ -404,7 +411,7 @@ function buildPeriodMetric(checks, windowStartMs, windowEndMs, expectedSamples, 
     const t = Date.parse(c.checkedAt);
     return t >= windowStartMs && t <= windowEndMs;
   });
-  const rts = inWindow.map((c) => c.latencyMs).filter((v) => typeof v === "number" && v > 0);
+  const rts = inWindow.map((c) => c.latencyMs).filter((v) => typeof v === "number" && v >= 0);
   const uptimeFromSummary = parsePercentOrNull(summaryUptimeRaw);
   const timeFromSummary = parseMsOrNull(summaryTimeRaw);
 
@@ -485,9 +492,15 @@ async function fetchIncidentsSnapshot(owner, repo) {
     const timer = setTimeout(() => controller.abort(), 8000);
     const res = await fetch(url, { headers, signal: controller.signal });
     clearTimeout(timer);
-    if (!res.ok) return [];
+    if (!res.ok) {
+      console.warn(`[status-v2] Warning: GitHub issues fetch failed (HTTP ${res.status}); incident list may be incomplete.`);
+      return [];
+    }
     const data = await res.json();
-    if (!Array.isArray(data)) return [];
+    if (!Array.isArray(data)) {
+      console.warn("[status-v2] Warning: GitHub issues API returned non-array payload; incident list may be incomplete.");
+      return [];
+    }
     return data
       .filter((item) => !item.pull_request)
       .map((item) => ({
@@ -502,7 +515,10 @@ async function fetchIncidentsSnapshot(owner, repo) {
         labels: (item.labels || []).map((l) => (typeof l === "string" ? l : l.name)).filter(Boolean),
         bodyPreview: (item.body || "").slice(0, 360),
       }));
-  } catch {
+  } catch (err) {
+    console.warn(
+      `[status-v2] Warning: GitHub issues fetch errored (${err instanceof Error ? err.message : String(err)}); incident list may be incomplete.`
+    );
     return [];
   }
 }

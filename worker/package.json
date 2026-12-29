@@ -5,6 +5,7 @@
   "scripts": {
     "check:deploy": "npm run prepare:config && cf deploy --dry-run --no-provision",
     "prepare:config": "node scripts.mjs",
+    "prepare:rollback": "node prepare-rollback.mjs",
     "typecheck": "npm run prepare:config && cf workers types && tsc --noEmit",
     "test": "npm run prepare:config && node --test test/*.test.mjs",
     "preview": "npm run prepare:config && node preview.mjs"

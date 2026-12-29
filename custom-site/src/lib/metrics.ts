@@ -206,10 +206,14 @@ export function sanitizeIncidentSummary(body: string | null | undefined): string
   return cleaned.length > 140 ? `${cleaned.slice(0, 140)}…` : cleaned;
 }
 
-export function formatDurationMinutes(startIso: string, endIso: string | null): string {
+export function formatDurationMinutes(
+  startIso: string,
+  endIso: string | null,
+  nowMs = Date.now()
+): string {
   const start = Date.parse(startIso);
   if (!Number.isFinite(start)) return "—";
-  const end = endIso ? Date.parse(endIso) : Date.now();
+  const end = endIso ? Date.parse(endIso) : nowMs;
   const mins = Math.max(1, Math.round((end - start) / 60_000));
   if (mins < 60) return `${mins} 分钟`;
   const hours = Math.floor(mins / 60);
@@ -218,16 +222,18 @@ export function formatDurationMinutes(startIso: string, endIso: string | null): 
 }
 
 /**
- * Strictly separates generatedAt / lastCheckAt / fetchedAt.
- * - Worker mode (300s interval): > 12 min without fresh check => stale.
- * - Static snapshot mode (daily Upptime CI): > 30 hours without fresh check => stale.
+ * Strictly separates generatedAt / lastCheckAt / fetchedAt using exact millisecond
+ * comparisons (no minute rounding that masks 12m01s..12m29s staleness):
+ * - Worker mode (300s interval): elapsedMs > 12 * 60_000 => stale.
+ * - Static snapshot mode (daily Upptime CI): elapsedMs > 30 * 3600_000 => stale.
  */
 export function computeFreshness(
   data: StatusResponseV2 | undefined,
   fetchedAtMs: number | undefined,
-  isError: boolean
+  isError: boolean,
+  nowMs = Date.now()
 ): DataFreshness {
-  const fetchedAt = fetchedAtMs ? new Date(fetchedAtMs).toISOString() : new Date().toISOString();
+  const fetchedAt = fetchedAtMs ? new Date(fetchedAtMs).toISOString() : new Date(nowMs).toISOString();
   if (!data) {
     return {
       generatedAt: fetchedAt,
@@ -239,21 +245,19 @@ export function computeFreshness(
     };
   }
 
-  const nowMs = Date.now();
   const lastCheckMs = data.lastCheckAt ? Date.parse(data.lastCheckAt) : NaN;
-  const ageMinutes = Number.isFinite(lastCheckMs)
-    ? Math.max(0, Math.round((nowMs - lastCheckMs) / 60_000))
-    : null;
+  const elapsedMs = Number.isFinite(lastCheckMs) ? Math.max(0, nowMs - lastCheckMs) : null;
+  const ageMinutes = elapsedMs !== null ? Math.floor(elapsedMs / 60_000) : null;
 
-  const staleThresholdMin =
+  const staleThresholdMs =
     data.source === "cloudflare-worker"
-      ? Math.max(12, Math.ceil((data.intervalSeconds * 2.4) / 60))
-      : 30 * 60;
+      ? Math.max(12 * 60_000, Math.ceil(data.intervalSeconds * 2.4) * 1000)
+      : 30 * 3600_000;
 
   let level: DataFreshness["level"] = "fresh";
-  if (isError || ageMinutes === null) {
+  if (isError || elapsedMs === null) {
     level = data.services.length > 0 ? "stale" : "unavailable";
-  } else if (ageMinutes > staleThresholdMin) {
+  } else if (elapsedMs > staleThresholdMs) {
     level = "stale";
   }
 
@@ -283,7 +287,7 @@ export function computeOverviewMetrics(services: StatusServiceV2[], period: Peri
 
   const latencies = services
     .map((s) => s.metrics[period]?.avgMs)
-    .filter((v): v is number => typeof v === "number" && Number.isFinite(v) && v > 0);
+    .filter((v): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0);
   const avgLatencyMs = latencies.length
     ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length)
     : null;

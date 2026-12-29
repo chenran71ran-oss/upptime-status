@@ -2,7 +2,7 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import type { BarMode, PeriodKey, StatusServiceV2 } from "@shared/contracts";
 import { GROUP_ORDER, PERIOD_CONFIG } from "@shared/services";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Check,
   Moon,
@@ -21,7 +21,16 @@ import { ServiceCard } from "./components/ServiceCard";
 import { ServiceDetail } from "./components/ServiceDetail";
 import { StatusBanner } from "./components/StatusBanner";
 import { useTheme } from "./hooks/useTheme";
-import { fetchStatus } from "./lib/api";
+import {
+  VersionAheadError,
+  compareVersion,
+  fetchHeartbeatsResult,
+  fetchIncidentsResult,
+  fetchOverviewResult,
+  sameVersion,
+  type OverviewResult,
+  type Version,
+} from "./lib/api";
 import { computeFreshness } from "./lib/metrics";
 
 type NavView = "overview" | "incidents";
@@ -62,7 +71,12 @@ function TooltipIconButton({
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
+  const queryClient = useQueryClient();
   const searchRef = useRef<HTMLInputElement>(null);
+  const forceProbeV3Ref = useRef(false);
+  const lastOverviewRef = useRef<OverviewResult | undefined>(undefined);
+  const highestVersionRef = useRef<Version | null>(null);
+  const alignRequestedRef = useRef<string | null>(null);
 
   const [view, setView] = useState<NavView>("overview");
   const [period, setPeriod] = useState<PeriodKey>("month");
@@ -75,21 +89,216 @@ export function App() {
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [originOffset, setOriginOffset] = useState<{ x: number; y: number } | null>(null);
   const [routeInitialized, setRouteInitialized] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
-  const statusQuery = useQuery({
-    queryKey: ["status"],
-    queryFn: ({ signal }) => fetchStatus(signal),
+  const statusQuery = useQuery<OverviewResult>({
+    queryKey: ["status-overview", period],
+    queryFn: ({ signal }) => {
+      const forceProbeV3 = forceProbeV3Ref.current;
+      forceProbeV3Ref.current = false;
+      return fetchOverviewResult(period, signal, { forceProbeV3 });
+    },
     staleTime: 60_000,
+    gcTime: 180_000,
     refetchInterval: 300_000,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
     retry: 1,
   });
 
-  const data = statusQuery.data;
+  // Never allow a stale warm range cache entry to downgrade the active overview version
+  const incomingOverview = statusQuery.data;
+  const incomingIsBehindHighest = Boolean(
+    incomingOverview?.version &&
+      highestVersionRef.current &&
+      compareVersion(incomingOverview.version, highestVersionRef.current) < 0
+  );
+
+  if (incomingOverview && !incomingIsBehindHighest) {
+    lastOverviewRef.current = incomingOverview;
+    if (
+      incomingOverview.version &&
+      (!highestVersionRef.current ||
+        compareVersion(incomingOverview.version, highestVersionRef.current) > 0)
+    ) {
+      highestVersionRef.current = incomingOverview.version;
+    }
+  }
+
+  const overviewResult = !incomingIsBehindHighest
+    ? incomingOverview ?? lastOverviewRef.current
+    : lastOverviewRef.current;
+  const data = overviewResult?.data;
+
+  // Bounded coalesced overview alignment: called when a subview observes a newer version C > B,
+  // or when switching to a stale warm overview period behind highestVersionRef.
+  const requestOverviewAlign = useCallback(
+    (targetVersion: Version) => {
+      const tag = `${period}:${targetVersion.publishedSlot}:${targetVersion.revision}`;
+      if (alignRequestedRef.current === tag) return;
+      alignRequestedRef.current = tag;
+      void statusQuery.refetch();
+    },
+    [period, statusQuery]
+  );
+
+  // Evict stale inactive overview period caches when version advances; align if active period is behind
+  useEffect(() => {
+    const activeVer = overviewResult?.version ?? null;
+    if (activeVer) {
+      alignRequestedRef.current = null;
+      queryClient.removeQueries({
+        queryKey: ["status-overview"],
+        type: "inactive",
+        predicate: (q) => {
+          const cached = q.state.data as OverviewResult | undefined;
+          return Boolean(cached?.version && compareVersion(cached.version, activeVer) < 0);
+        },
+      });
+    }
+  }, [overviewResult?.version?.publishedSlot, overviewResult?.version?.revision, queryClient]);
+
+  useEffect(() => {
+    if (incomingIsBehindHighest && highestVersionRef.current) {
+      requestOverviewAlign(highestVersionRef.current);
+    }
+  }, [incomingIsBehindHighest, requestOverviewAlign]);
+
+  // Canonical version token drives ALL active subqueries (R6: single version-driven trigger chain!)
+  // Heartbeats and incidents intentionally do NOT include `period` in their key.
+  const versionToken = useMemo(() => {
+    if (!overviewResult) return null;
+    if (overviewResult.version) {
+      return [
+        overviewResult.representation,
+        overviewResult.version.publishedSlot,
+        overviewResult.version.revision,
+      ] as const;
+    }
+    return [
+      overviewResult.representation,
+      overviewResult.data.lastCheckAt ?? overviewResult.data.generatedAt,
+      overviewResult.data.generatedAt,
+    ] as const;
+  }, [overviewResult]);
+
+  const activeRepresentation = overviewResult?.representation ?? null;
+  const activeVersion = overviewResult?.version ?? null;
+
+  // On-demand recent 36 checks: enabled ONLY when heartbeat bars are active on V3 overview
+  const heartbeatsQuery = useQuery({
+    queryKey: ["heartbeats", ...(versionToken ?? ["none"])],
+    enabled: Boolean(
+      useHeartbeatBars &&
+        activeRepresentation === "v3" &&
+        activeVersion !== null &&
+        versionToken
+    ),
+    queryFn: async ({ signal }) => {
+      const expected = activeVersion!;
+      const res = await fetchHeartbeatsResult(signal);
+      const cmp = compareVersion(res.version, expected);
+      if (cmp < 0) {
+        throw new Error("检测记录版本落后于当前总览版本");
+      }
+      if (cmp > 0) {
+        requestOverviewAlign(res.version);
+        throw new VersionAheadError(res.version);
+      }
+      return res;
+    },
+    staleTime: Infinity,
+    gcTime: 120_000,
+    refetchInterval: false,
+    refetchOnWindowFocus: false,
+    retry: (failureCount, err) => !(err instanceof VersionAheadError) && failureCount < 1,
+  });
+
+  // On-demand full incidents timeline: enabled ONLY when Incidents tab is active on V3 overview
+  const incidentsQuery = useQuery({
+    queryKey: ["incidents", ...(versionToken ?? ["none"])],
+    enabled: Boolean(
+      view === "incidents" &&
+        activeRepresentation === "v3" &&
+        activeVersion !== null &&
+        versionToken
+    ),
+    queryFn: async ({ signal }) => {
+      const expected = activeVersion!;
+      const res = await fetchIncidentsResult(signal);
+      const cmp = compareVersion(res.version, expected);
+      if (cmp < 0) {
+        throw new Error("事件记录版本落后于当前总览版本");
+      }
+      if (cmp > 0) {
+        requestOverviewAlign(res.version);
+        throw new VersionAheadError(res.version);
+      }
+      return res;
+    },
+    staleTime: Infinity,
+    gcTime: 120_000,
+    refetchInterval: false,
+    refetchOnWindowFocus: false,
+    retry: (failureCount, err) => !(err instanceof VersionAheadError) && failureCount < 1,
+  });
+
+  // Lightweight reactive staleness clock: exact expiry timeout + visible-only 60s tick
+  useEffect(() => {
+    const syncNow = () => setNowMs(Date.now());
+    syncNow();
+
+    let expiryTimer: ReturnType<typeof setTimeout> | null = null;
+    if (data?.lastCheckAt) {
+      const lastCheckMs = Date.parse(data.lastCheckAt);
+      if (Number.isFinite(lastCheckMs)) {
+        const thresholdMs =
+          data.source === "cloudflare-worker"
+            ? Math.max(12 * 60_000, Math.ceil(data.intervalSeconds * 2.4) * 1000)
+            : 30 * 3600_000;
+        const remaining = lastCheckMs + thresholdMs + 250 - Date.now();
+        if (remaining > 0 && remaining <= 24 * 3600_000) {
+          expiryTimer = setTimeout(syncNow, remaining);
+        }
+      }
+    }
+
+    let intervalId: ReturnType<typeof setInterval> | null = null;
+    const startTick = () => {
+      if (intervalId === null) {
+        intervalId = setInterval(syncNow, 60_000);
+      }
+    };
+    const stopTick = () => {
+      if (intervalId !== null) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        syncNow();
+        startTick();
+      } else {
+        stopTick();
+      }
+    };
+
+    if (typeof document === "undefined" || document.visibilityState === "visible") {
+      startTick();
+    }
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      if (expiryTimer !== null) clearTimeout(expiryTimer);
+      stopTick();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [data?.lastCheckAt, data?.source, data?.intervalSeconds]);
+
   const freshness = useMemo(
-    () => computeFreshness(data, statusQuery.dataUpdatedAt, statusQuery.isError),
-    [data, statusQuery.dataUpdatedAt, statusQuery.isError]
+    () => computeFreshness(data, statusQuery.dataUpdatedAt, statusQuery.isError, nowMs),
+    [data, statusQuery.dataUpdatedAt, statusQuery.isError, nowMs]
   );
 
   // Handle deep-link routes: /history/:slug, /services/:slug, /incident/:number
@@ -158,6 +367,44 @@ export function App() {
     }
   }, []);
 
+  // R6: Manual refresh ONLY refreshes overview; if version changes, versionToken drives 1 single
+  // subquery fetch automatically. Same-version valid subviews are reused; only errored subviews retry once.
+  const handleManualRefresh = useCallback(() => {
+    forceProbeV3Ref.current = true;
+    alignRequestedRef.current = null;
+    const prevVer = activeVersion;
+    void statusQuery.refetch().then((res) => {
+      const nextVer = res.data?.version ?? null;
+      const versionChanged =
+        prevVer !== null && nextVer !== null
+          ? !sameVersion(prevVer, nextVer)
+          : prevVer !== nextVer;
+      if (versionChanged) return;
+      if (useHeartbeatBars && heartbeatsQuery.isError) {
+        void heartbeatsQuery.refetch();
+      }
+      if (view === "incidents" && incidentsQuery.isError) {
+        void incidentsQuery.refetch();
+      }
+      if (selectedSlug) {
+        void queryClient.refetchQueries({
+          queryKey: ["service-detail"],
+          type: "active",
+          predicate: (q) => q.state.status === "error",
+        });
+      }
+    });
+  }, [
+    activeVersion,
+    statusQuery,
+    useHeartbeatBars,
+    heartbeatsQuery,
+    view,
+    incidentsQuery,
+    selectedSlug,
+    queryClient,
+  ]);
+
   // Global "/" search shortcut
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -176,13 +423,42 @@ export function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [selectedSlug]);
 
+  // R8 strict same-version merge gate for heartbeats (ZERO mixed-version frames!)
+  const matchedHeartbeats =
+    activeRepresentation === "v3" &&
+    heartbeatsQuery.data &&
+    sameVersion(heartbeatsQuery.data.version, activeVersion)
+      ? heartbeatsQuery.data.data
+      : null;
+
+  const effectiveServices = useMemo<StatusServiceV2[]>(() => {
+    if (!data) return [];
+    if (!useHeartbeatBars || !matchedHeartbeats) return data.services;
+    return data.services.map((s) => {
+      const hb = matchedHeartbeats[s.slug];
+      return hb ? { ...s, heartbeats: hb } : s;
+    });
+  }, [data, useHeartbeatBars, matchedHeartbeats]);
+
+  // R8 strict same-version merge gate for incidents (never blanks active open incidents!)
+  const effectiveIncidents = useMemo(() => {
+    if (
+      activeRepresentation === "v3" &&
+      incidentsQuery.data &&
+      sameVersion(incidentsQuery.data.version, activeVersion)
+    ) {
+      return incidentsQuery.data.data;
+    }
+    return data?.incidents || [];
+  }, [activeRepresentation, incidentsQuery.data, activeVersion, data]);
+
   const openIncidentCount = useMemo(
     () => (data?.incidents || []).filter((i) => i.state === "open").length,
     [data]
   );
 
   const groupOptions = useMemo<SegmentedOption<string>[]>(() => {
-    const services = data?.services || [];
+    const services = effectiveServices;
     const counts = new Map<string, { label: string; count: number }>();
     for (const s of services) {
       const prev = counts.get(s.groupId);
@@ -197,12 +473,12 @@ export function App() {
       if (entry) opts.push({ value: id, label: entry.label, count: entry.count });
     }
     return opts;
-  }, [data]);
+  }, [effectiveServices]);
 
   const filteredServices = useMemo<StatusServiceV2[]>(() => {
-    if (!data) return [];
+    if (!effectiveServices.length) return [];
     const q = query.trim().toLowerCase();
-    let list = [...data.services];
+    let list = [...effectiveServices];
 
     if (group !== "all") {
       list = list.filter((s) => s.groupId === group);
@@ -240,11 +516,11 @@ export function App() {
     }
 
     return list;
-  }, [data, group, statusFilter, query, sortMode, period]);
+  }, [effectiveServices, group, statusFilter, query, sortMode, period]);
 
   const selectedService = useMemo(
-    () => (selectedSlug ? data?.services.find((s) => s.slug === selectedSlug) || null : null),
-    [data, selectedSlug]
+    () => (selectedSlug ? effectiveServices.find((s) => s.slug === selectedSlug) || null : null),
+    [effectiveServices, selectedSlug]
   );
 
   const barMode: BarMode = useHeartbeatBars ? "heartbeat" : period;
@@ -308,7 +584,7 @@ export function App() {
                 <TooltipIconButton
                   label="刷新状态"
                   spinning={statusQuery.isFetching}
-                  onClick={() => statusQuery.refetch()}
+                  onClick={handleManualRefresh}
                 >
                   <RefreshCw size={15} strokeWidth={2} />
                 </TooltipIconButton>
@@ -339,12 +615,12 @@ export function App() {
                 <button
                   type="button"
                   className="btn btn-primary"
-                  onClick={() => statusQuery.refetch()}
+                  onClick={handleManualRefresh}
                 >
                   重新加载
                 </button>
               </div>
-            ) : data ? (
+            ) : data && overviewResult ? (
               <>
                 {view === "overview" ? (
                   <>
@@ -352,6 +628,7 @@ export function App() {
                       data={data}
                       freshness={freshness}
                       period={period}
+                      nowMs={nowMs}
                       onJumpIncidents={() => setView("incidents")}
                     >
                       <SegmentedControl
@@ -558,16 +835,20 @@ export function App() {
                     )}
                   </>
                 ) : (
-                  <IncidentTimeline incidents={data.incidents} />
+                  <IncidentTimeline incidents={effectiveIncidents} />
                 )}
 
                 <ServiceDetail
                   service={selectedService}
-                  source={data.source}
+                  representation={overviewResult.representation}
+                  overviewVersion={overviewResult.version}
+                  versionToken={versionToken}
                   intervalSeconds={data.intervalSeconds}
-                  incidents={data.incidents}
+                  incidents={effectiveIncidents}
                   initialPeriod={period}
+                  nowMs={nowMs}
                   originOffset={originOffset}
+                  onAheadVersion={requestOverviewAlign}
                   onClose={handleCloseDetail}
                 />
               </>
